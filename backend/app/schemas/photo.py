@@ -12,6 +12,7 @@ class PhotoOut(BaseModel):
 
     id: int
     activity_id: int
+    activity_title: str | None = None
     uploader_id: int | None
     file_url: str
     status: str

@@ -80,7 +80,13 @@ def list_my_signed_activities(db: Session, user: User) -> tuple[list[Activity], 
     ).scalars().all()
     if not rows:
         return [], []
-    stats = _stats_for(db, [a.id for a in rows])
+    ids = [a.id for a in rows]
+    stats = _stats_for(db, ids)
+    checked = set(db.scalars(select(ActivityCheckin.activity_id).where(
+        ActivityCheckin.user_id == user.id, ActivityCheckin.activity_id.in_(ids)
+    )))
+    for item in stats:
+        item["my_checked_in"] = item["id"] in checked
     return list(rows), stats
 
 

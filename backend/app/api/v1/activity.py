@@ -1,17 +1,18 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from app.core.deps import CurrentUser, DbSession
 from app.schemas.activity import (
     ActivityDetail,
     ActivityListItem,
+    MyActivityItem,
     CheckinRequest,
     CheckinResult,
     SignupRequest,
     SignupResult,
 )
-from app.services import activity_service
+from app.services import activity_service, poster_code
 from app.services.directory_permission import get_primary_class_id
 from app.services.org_tree import load_org_tree
 
@@ -81,8 +82,8 @@ def list_activities(
     return items
 
 
-@router.get("/my-signups", response_model=list[ActivityListItem])
-def list_my_signups(current_user: CurrentUser, db: DbSession) -> list[ActivityListItem]:
+@router.get("/my-signups", response_model=list[MyActivityItem])
+def list_my_signups(current_user: CurrentUser, db: DbSession) -> list[MyActivityItem]:
     rows, stats_list = activity_service.list_my_signed_activities(db, current_user)
     stats_map = {s["id"]: s for s in stats_list}
     items = []
@@ -91,8 +92,9 @@ def list_my_signups(current_user: CurrentUser, db: DbSession) -> list[ActivityLi
         status_value = activity_service.compute_status(a, now)
         s = stats_map.get(a.id, {})
         items.append(
-            ActivityListItem(
+            MyActivityItem(
                 id=a.id,
+                my_checked_in=s.get("my_checked_in", False),
                 title=a.title,
                 cover_url=a.cover_url,
                 description=a.description,
@@ -180,3 +182,15 @@ def checkin_activity(
     except activity_service.CheckinError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     return CheckinResult.model_validate(row)
+
+
+@router.get("/{activity_id}/poster-code")
+def activity_poster_code(activity_id: int, current_user: CurrentUser, db: DbSession) -> Response:
+    activity, _, _ = activity_service.get_activity_for_user(db, activity_id, current_user)
+    if activity is None or activity.status == "draft":
+        raise HTTPException(status_code=404, detail="活动不存在或尚未发布")
+    image = poster_code.optional_code(activity_id)
+    if image is None:
+        return Response(status_code=204)
+    data, media_type = image
+    return Response(data, media_type=media_type, headers={"Cache-Control": "private, max-age=3600"})

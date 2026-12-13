@@ -75,6 +75,7 @@ def test_user_submission_is_pending_until_admin_approves(ctx, client):
     assert pending.status_code == 200
     assert pending.json()["total"] == 1
     assert pending.json()["items"][0]["id"] == photo["id"]
+    assert pending.json()["items"][0]["activity_title"] == activity.title
 
     approved = client.post(
         f"/api/v1/admin/photos/{photo['id']}/approve", headers=admin_headers

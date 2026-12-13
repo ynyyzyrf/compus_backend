@@ -31,6 +31,7 @@ export interface LoginResult {
 }
 
 export interface Affiliation {
+  rejection_reason?: string
   class_id: number | null
   org_path: string
   pending_class_id?: number | null
@@ -169,7 +170,7 @@ export interface MyProfile {
 }
 
 export type MyProfileUpdate = Partial<
-  Omit<MyProfile, 'id' | 'avatar_url' | 'role' | 'status' | 'name_en_display'>
+  Omit<MyProfile, 'id' | 'role' | 'status' | 'name_en_display'>
 >
 
 // MemberDetail now extends the same shape (minus role/status) plus class context.
@@ -184,6 +185,7 @@ export interface MemberDetail extends Omit<MyProfile, 'city' | ProfileVisibility
 export type ActivityStatus = 'draft' | 'signing' | 'upcoming' | 'ongoing' | 'finished'
 
 export interface ActivityListItem {
+  my_checked_in?: boolean
   id: number
   title: string
   cover_url: string | null
@@ -222,6 +224,7 @@ export interface SignupResult {
 }
 
 export interface CheckinCode {
+  qr_data_url?: string
   activity_id: number
   token: string
   expires_at: string
@@ -289,6 +292,7 @@ export type ActivityUpdatePayload = Partial<ActivityCreatePayload>
 export type PhotoStatus = 'pending' | 'approved' | 'rejected'
 
 export interface PhotoOut {
+  activity_title?: string | null
   id: number
   activity_id: number
   uploader_id: number | null

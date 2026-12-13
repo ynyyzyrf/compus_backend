@@ -16,3 +16,6 @@ button.text-action[disabled] { background: transparent; color: var(--muted); }
 .search-input { flex: 1; min-width: 0; height: 48px; background: transparent; color: var(--ink); font-size: 14px; }
 .state { padding: 16px 8px; color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
 .more-button { width: 100% !important; min-height: 44px; margin: 16px 0 0; color: var(--brand); font-size: 13px; }
+.class-heading { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.class-heading .class-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.class-heading button.text-action { flex-basis: 76px; width: 76px !important; max-width: 76px; white-space: nowrap; }

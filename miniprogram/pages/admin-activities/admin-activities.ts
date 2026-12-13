@@ -1,3 +1,4 @@
+import { localMinute } from '../../utils/local-time'
 import { adminDeleteActivity, adminListActivities } from '../../services/activities'
 import { ensureLogin } from '../../services/auth'
 import { session } from '../../utils/session'
@@ -5,6 +6,7 @@ import type { ActivityAdminOut } from '../../types/api'
 
 Page({
   data: {
+    loadFailed: false,
     items: [] as ActivityAdminOut[],
     loading: false,
   },
@@ -24,10 +26,12 @@ Page({
       setTimeout(() => wx.navigateBack(), 800)
       return
     }
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await adminListActivities({ page: 1, page_size: 50 })
-      this.setData({ items: page.items })
+      this.setData({ items: page.items.map(item => ({ ...item, startText: localMinute(item.start_at).replace('T', ' ') })) })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

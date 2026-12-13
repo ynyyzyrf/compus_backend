@@ -5,6 +5,7 @@
     <button class="retry-button" bindtap="load">重新加载</button>
   </view>
   <block wx:else>
+    <view wx:if="{{rejectionReason}}" class="review-feedback">上次申请已退回。{{rejectionReason}}</view>
     <view hidden="{{step !== 'select'}}">
       <view class="org-heading">
         <view class="org-title">寻找你的同学</view>
@@ -67,6 +68,11 @@
           disabled="{{submitting}}" cursor-spacing="120" bindinput="onNameInput" confirm-type="done" />
         <view class="name-description">请填写真实姓名，以便核实同学身份。</view>
       </view>
+      <view class="name-field">
+        <view class="name-label">身份说明（选填）</view>
+        <input class="name-input" value="{{note}}" maxlength="120" placeholder="如在校时的曾用名或班主任姓名"
+          placeholder-class="input-placeholder" disabled="{{submitting}}" cursor-spacing="160" bindinput="onNoteInput" />
+      </view>
     </view>
 
     <view wx:if="{{step === 'pending'}}" class="pending-state">
@@ -74,6 +80,7 @@
       <view class="org-title">等待管理员审核</view>
       <view class="pending-path">{{pendingPath}}</view>
       <view class="org-description">审核通过后即可查看所属组织的通讯录。</view>
+      <reminder-options review="{{true}}" />
     </view>
 
   </block>

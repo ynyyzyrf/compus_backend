@@ -20,6 +20,7 @@ Page({
     error: '',
     busyId: 0,
     unreadMessages: 0,
+    unreadRequests: 0,
   },
   onLoad(opts: Record<string, string | undefined>) {
     if (opts.tab === 'friends') this.setData({ tab: 'friends' })
@@ -36,6 +37,7 @@ Page({
           ...item, statusLabel: requestLabel(item),
         })),
         friends: items.filter(item => item.status === 'accepted'),
+        unreadRequests: items.filter(item => item.unread).length,
         unreadMessages: items.reduce((total, item) => total + (item.unread_messages || 0), 0),
       })
       if (this.data.tab === 'requests') await this.readVisible()
@@ -48,8 +50,11 @@ Page({
   async readVisible() {
     const ids = this.data.requests.filter(item => item.unread).map(item => item.peer_id)
     for (let i = 0; i < ids.length; i += 100) {
-      await markRequestsRead(ids.slice(i, i + 100)).catch(() => undefined)
+      try {
+        await markRequestsRead(ids.slice(i, i + 100))
+      } catch { return }
     }
+    this.setData({ unreadRequests: 0 })
   },
   changeTab(e: WechatMiniprogram.BaseEvent) {
     const tab = e.currentTarget.dataset.tab

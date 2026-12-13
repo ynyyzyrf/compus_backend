@@ -1,10 +1,28 @@
+import asyncio
+from contextlib import asynccontextmanager, suppress
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
+from app.services.notices import run_worker, templates
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    worker = asyncio.create_task(run_worker()) if templates() else None
+    try:
+        yield
+    finally:
+        if worker:
+            worker.cancel()
+            with suppress(asyncio.CancelledError):
+                await worker
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="校友组织小程序 API",
     version="1.0.0",
     docs_url="/docs",

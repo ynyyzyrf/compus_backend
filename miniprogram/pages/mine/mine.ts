@@ -1,3 +1,4 @@
+import { classInvitation } from '../../utils/invitation'
 import { IS_DEV } from '../../config/env'
 import {
   devImpersonate,
@@ -29,6 +30,9 @@ Page({
     devUsers: [] as DevUser[],
     heroSub: '',
     affiliationText: '',
+    myClassId: 0,
+    rejectionReason: '',
+    myClassPath: '',
     connectionsEligible: false,
     unreadRequests: 0,
     unreadMessages: 0,
@@ -59,7 +63,7 @@ Page({
     }
     if (!isGuest) session.setUser(displayUser)
     const [affiliation, connections, showRelayDot] = await Promise.all([
-      !isGuest && displayUser.role !== 'super_admin' ? getMyAffiliation().catch(() => null) : null,
+      !isGuest ? getMyAffiliation().catch(() => null) : null,
       !isGuest ? connectionSummary().catch(() => null) : null,
       !isGuest ? hasActiveRelay().catch(() => false) : false,
     ])
@@ -70,7 +74,10 @@ Page({
       needsProfileName: !isGuest && displayUser.name === DEFAULT_PROFILE_NAME,
       isAdmin: displayUser.role === 'super_admin',
       isClassAdmin: displayUser.role === 'class_admin',
-      heroSub: isGuest ? t('mine.member_center_sub') : '',
+      heroSub: isGuest ? t('mine.member_center_sub') : affiliation?.class_id ? '已加入 ' + (affiliation.org_path || '').split(' · ').slice(-2).join(' · ') : '',
+      rejectionReason: affiliation?.rejection_reason || '',
+      myClassId: affiliation?.class_id || 0,
+      myClassPath: affiliation?.org_path || '',
       affiliationText: affiliation?.pending_class_id ? affiliation.pending_org_path : '',
       connectionsEligible: connections?.eligible ?? false,
       unreadRequests: connections?.unread ?? 0,
@@ -97,6 +104,7 @@ Page({
       if (await routeUnassignedUser()) return
       this.setData({
         user,
+        myClassId: 0, myClassPath: '', rejectionReason: '', affiliationText: '', unreadMessages: 0, unreadRequests: 0,
         isGuest: false,
         needsProfileName: false,
         isAdmin: user.role === 'super_admin',
@@ -111,6 +119,12 @@ Page({
     }
   },
 
+  onShareAppMessage() {
+    if (!this.data.myClassId || this.data.user?.id !== session.getUser()?.id) {
+      return { title: '圆螺岭同学录', path: '/pages/login/login' }
+    }
+    return classInvitation(this.data.myClassId, this.data.myClassPath)
+  },
   goAdminDashboard() {
     wx.navigateTo({ url: '/pages/admin-dashboard/admin-dashboard' })
   },

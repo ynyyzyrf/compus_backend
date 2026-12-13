@@ -11,6 +11,7 @@ interface Decorated extends DirectoryPermissionOut {
 
 Page({
   data: {
+    loadFailed: false,
     lang: locale.get(),
     items: [] as Decorated[],
     loading: false,
@@ -23,7 +24,7 @@ Page({
   },
 
   async fetch() {
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const list = await listDirectoryPermissions()
       const items = list.map((p) => ({
@@ -34,18 +35,21 @@ Page({
             : t('directory.scope.class'),
       }))
       this.setData({ items })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }
   },
 
   async onToggle(e: WechatMiniprogram.CustomEvent<{ value: boolean }>) {
-    const index = e.currentTarget.dataset.index as number
+    if (this.data.saving) return
+    const index = Number(e.currentTarget.dataset.index)
     const next = e.detail.value
     const nextItems = this.data.items.map((it, i) =>
       i === index ? { ...it, is_enabled: next } : it,
     )
-    this.setData({ items: nextItems })
+    this.setData({ saving: true, items: nextItems })
     try {
       await saveDirectoryPermissions(
         nextItems.map((p) => ({
@@ -57,7 +61,9 @@ Page({
       wx.showToast({ title: t('common.saved'), icon: 'success' })
     } catch (err) {
       wx.showToast({ title: (err as Error).message || t('common.fail'), icon: 'none' })
-      this.fetch()
+      await this.fetch()
+    } finally {
+      this.setData({ saving: false })
     }
   },
 

@@ -1,20 +1,56 @@
-<view class="thread">
-  <view class="thread-toolbar">
-    <text>好友留言</text>
-    <button size="mini" bindtap="loadLatest" disabled="{{loading || sending}}">刷新</button>
-  </view>
-  <scroll-view class="thread-history" scroll-y scroll-into-view="{{scrollTarget}}">
-    <view wx:if="{{error}}" class="thread-note">{{error}}</view>
-    <view wx:elif="{{loading && !ready}}" class="thread-note">加载中…</view>
-    <view wx:elif="{{!messages.length}}" class="thread-note">还没有留言</view>
-    <button wx:if="{{hasMore}}" class="older-messages" size="mini" bindtap="loadEarlier" disabled="{{loading || sending}}">查看更早留言</button>
-    <view wx:for="{{messages}}" wx:key="id" id="message-{{item.id}}" class="message-row {{item.own ? 'own' : ''}}">
-      <text class="message-time">{{item.timeText}}</text>
-      <text class="message-text" selectable>{{item.message}}</text>
+<view class="thread {{keyboardHeight > 0 ? 'keyboard-open' : ''}}" style="height: {{viewportHeight ? viewportHeight + 'px' : '100vh'}};">
+  <view class="history-region">
+  <scroll-view class="thread-history" scroll-y scroll-into-view="{{scrollTarget}}" show-scrollbar="{{false}}"
+    lower-threshold="80" bindscroll="onHistoryScroll" bindscrolltolower="onHistoryBottom"
+    refresher-enabled="{{ready}}" refresher-triggered="{{refreshing}}" refresher-background="#F8F6F2"
+    bindrefresherrefresh="onRefresh">
+    <view class="history-content">
+      <button wx:if="{{hasMore}}" class="older-messages" bindtap="loadEarlier" disabled="{{loading || sending}}">
+        {{loading && ready ? '正在加载…' : '查看更早留言'}}
+      </button>
+      <view wx:if="{{error}}" class="thread-error" role="alert">
+        <text>{{error}}</text>
+        <button class="text-action" bindtap="loadLatest" disabled="{{loading}}">重试</button>
+      </view>
+      <view wx:elif="{{loading && !ready}}" class="thread-empty">正在载入留言…</view>
+      <view wx:elif="{{ready && !renderMessages.length}}" class="thread-empty">还没有留言，打个招呼吧</view>
+      <block wx:for="{{renderMessages}}" wx:key="key">
+        <view wx:if="{{item.showTime}}" class="message-time"><text>{{item.timeText}}</text></view>
+        <view id="{{item.domId}}" class="message-row {{item.own ? 'own' : ''}} {{item.compact ? 'compact' : ''}}">
+          <view wx:if="{{!item.own}}" class="avatar-slot">
+            <campus-image wx:if="{{!item.compact}}" class="peer-avatar" src="{{peerAvatar}}" mode="aspectFill"
+              data-kind="peer" binderror="onAvatarError" aria-label="{{peerName}}的头像" />
+          </view>
+          <view wx:if="{{item.own && item.status === 'sending'}}" class="message-state" aria-label="正在发送">
+            <view class="sending-spinner" />
+          </view>
+          <button wx:elif="{{item.own && item.status === 'failed'}}" class="message-retry" bindtap="retryPending" data-client-id="{{item.clientId}}"
+            disabled="{{sending}}" aria-label="发送失败，点击重新发送">
+            <t-icon name="error-circle" size="20px" />
+            <text>重试</text>
+          </button>
+          <text class="message-bubble" selectable>{{item.message}}</text>
+        </view>
+      </block>
+      <view id="thread-end" class="thread-end" />
     </view>
   </scroll-view>
+
+  <view wx:if="{{hasNewMessages}}" class="new-message-hint">
+    <button bindtap="jumpToLatest"><t-icon name="arrow-down" size="15px" /><text>新留言</text></button>
+  </view>
+  </view>
   <view wx:if="{{ready}}" class="thread-compose">
-    <textarea value="{{draft}}" placeholder="写留言" maxlength="500" auto-height bindinput="onDraft" />
-    <button size="mini" bindtap="send" disabled="{{!draft || loading || sending}}" loading="{{sending}}">发送</button>
+    <view class="compose-field">
+      <textarea class="compose-input" value="{{draft}}" placeholder="写点什么…" placeholder-class="compose-placeholder"
+        aria-label="输入好友留言" maxlength="500" auto-height adjust-position="{{false}}" hold-keyboard
+        show-confirm-bar="{{false}}" confirm-type="send" cursor-spacing="12"
+        bindinput="onDraft" bindconfirm="send" bindfocus="onInputFocus" bindblur="onInputBlur"
+        bindkeyboardheightchange="onKeyboardHeightChange" />
+    </view>
+    <button class="send-button" bindtap="send" disabled="{{!canSend || loading || sending}}" aria-label="发送留言">
+      <view wx:if="{{sending}}" class="sending-spinner" />
+      <t-icon wx:else name="arrow-up" size="23px" />
+    </button>
   </view>
 </view>

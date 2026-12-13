@@ -1,6 +1,7 @@
 .intro { line-height: 1.6; }
-.name { font-size: 32rpx; font-weight: 800; margin-bottom: 10rpx; }
+.name { font-size: 32rpx; font-weight: 600; margin-bottom: 10rpx; }
 .path { margin: 18rpx 0; line-height: 1.5; }
-.actions { display: flex; gap: 20rpx; }
-.actions button { flex: 1; }
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 20rpx; }
+.actions button { flex: none; width: auto; min-width: 84px; min-height: 44px; margin: 0; padding: 0 18px; font-size: 15px; line-height: 44px; border-radius: 10px; }
+.actions button:not(.approve) { background: var(--bg); color: var(--secondary); }
 .approve { background: var(--brand); color: #fff; }

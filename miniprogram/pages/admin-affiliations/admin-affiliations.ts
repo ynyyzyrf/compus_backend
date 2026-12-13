@@ -37,13 +37,17 @@ Page({
     const item = this.data.items.find(row => row.user_id === id)
     if (!item) return
     wx.showModal({
-      title: action === 'approve' ? '确认通过申请' : '确认退回申请',
-      content: `${item.name}\n${item.org_path}`,
+      title: action === 'approve' ? '确认通过申请' : '退回 ' + item.name + ' 的申请',
+      editable: action === 'reject',
+      placeholderText: '退回原因（选填，最多120字）',
+      content: action === 'approve' ? item.name + '\n' + item.org_path : '',
       success: async result => {
         if (!result.confirm) return
+        const reason = action === 'reject' ? (result.content || '').trim() : ''
+        if (reason.length > 120) { wx.showToast({ title: '请将原因限制在120字内', icon: 'none' }); return }
         this.setData({ busyId: id })
         try {
-          await reviewAffiliation(id, action)
+          await reviewAffiliation(id, action, item.requested_at, reason)
           wx.showToast({ title: action === 'approve' ? '已通过' : '已退回', icon: 'success' })
           await this.load()
         } catch (error) {

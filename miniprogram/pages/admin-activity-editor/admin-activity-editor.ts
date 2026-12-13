@@ -1,12 +1,9 @@
+import { localMinute, minuteIso } from '../../utils/local-time'
 import {
   adminCreateActivity,
   adminGetActivity,
   adminUpdateActivity,
 } from '../../services/activities'
-import type {
-  ActivityCreatePayload,
-  ActivityUpdatePayload,
-} from '../../types/api'
 
 interface FormState {
   title: string
@@ -24,6 +21,11 @@ interface FormState {
 
 Page({
   data: {
+    loading: false,
+    loadFailed: false,
+    uploading: false,
+    uploadedCover: false,
+    showCoverLink: false,
     isEdit: false,
     activityId: 0,
     form: {
@@ -53,10 +55,14 @@ Page({
     }
   },
 
+  retryLoad() { void this.load(this.data.activityId) },
+
   async load(id: number) {
+    this.setData({ loading: true, loadFailed: false })
     try {
       const a = await adminGetActivity(id)
       this.setData({
+        uploadedCover: !!a.cover_url?.startsWith('/images/'),
         form: {
           title: a.title,
           location: a.location,
@@ -65,30 +71,20 @@ Page({
           cover_url: a.cover_url || '',
           capacity: a.capacity ? String(a.capacity) : '',
           status: a.status,
-          start_at: this._toInput(a.start_at),
-          end_at: this._toInput(a.end_at),
-          signup_start_at: this._toInput(a.signup_start_at),
-          signup_end_at: this._toInput(a.signup_end_at),
+          start_at: localMinute(a.start_at),
+          end_at: localMinute(a.end_at),
+          signup_start_at: localMinute(a.signup_start_at),
+          signup_end_at: localMinute(a.signup_end_at),
         },
       })
-    } catch (e) {
-      wx.showToast({ title: '加载失败', icon: 'none' })
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
     }
   },
 
-  // Convert ISO -> "YYYY-MM-DDTHH:mm" for the input
-  _toInput(iso: string): string {
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return ''
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-  },
-  // "YYYY-MM-DDTHH:mm" -> ISO
-  _toIso(s: string): string {
-    if (!s) return ''
-    const d = new Date(s)
-    return Number.isNaN(d.getTime()) ? '' : d.toISOString()
-  },
+  toggleCoverLink() { this.setData({ showCoverLink: !this.data.showCoverLink }) },
 
   onTitle(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ 'form.title': e.detail.value }) },
   onLocation(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ 'form.location': e.detail.value }) },
@@ -101,15 +97,35 @@ Page({
   onSignupStart(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ 'form.signup_start_at': e.detail.value }) },
   onSignupEnd(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ 'form.signup_end_at': e.detail.value }) },
 
+  imageBusy(e: WechatMiniprogram.CustomEvent<{ value: boolean }>) {
+    this.setData({ uploading: e.detail.value })
+  },
+  imageChanged(e: WechatMiniprogram.CustomEvent<{ value: string }>) {
+    this.setData({ 'form.cover_url': e.detail.value, uploadedCover: !!e.detail.value })
+  },
   async onSave() {
+    if (this.data.uploading || this.data.saving) return
     const f = this.data.form
     if (!f.title.trim() || !f.location.trim()) {
       wx.showToast({ title: '请填写标题与地点', icon: 'none' })
       return
     }
-    if (!this._toIso(f.start_at) || !this._toIso(f.end_at) ||
-        !this._toIso(f.signup_start_at) || !this._toIso(f.signup_end_at)) {
+    const times = {
+      start_at: minuteIso(f.start_at),
+      end_at: minuteIso(f.end_at),
+      signup_start_at: minuteIso(f.signup_start_at),
+      signup_end_at: minuteIso(f.signup_end_at),
+    }
+    if (!times.start_at || !times.end_at || !times.signup_start_at || !times.signup_end_at) {
       wx.showToast({ title: '请填写完整时间', icon: 'none' })
+      return
+    }
+    if (f.end_at <= f.start_at || f.signup_end_at <= f.signup_start_at) {
+      wx.showToast({ title: '结束时间需晚于开始时间', icon: 'none' })
+      return
+    }
+    if (f.signup_end_at > f.end_at) {
+      wx.showToast({ title: '报名截止不能晚于活动结束', icon: 'none' })
       return
     }
     const capacityNum = f.capacity.trim() ? Number(f.capacity) : null
@@ -119,36 +135,17 @@ Page({
     }
     this.setData({ saving: true })
     try {
-      if (this.data.isEdit) {
-        const payload: ActivityUpdatePayload = {
-          title: f.title.trim(),
-          location: f.location.trim(),
-          organizer: f.organizer.trim() || null,
-          description: f.description,
-          cover_url: f.cover_url.trim() || null,
-          capacity: capacityNum,
-          start_at: this._toIso(f.start_at),
-          end_at: this._toIso(f.end_at),
-          signup_start_at: this._toIso(f.signup_start_at),
-          signup_end_at: this._toIso(f.signup_end_at),
-        }
-        await adminUpdateActivity(this.data.activityId, payload)
-      } else {
-        const payload: ActivityCreatePayload = {
-          title: f.title.trim(),
-          location: f.location.trim(),
-          organizer: f.organizer.trim() || null,
-          description: f.description,
-          cover_url: f.cover_url.trim() || null,
-          capacity: capacityNum,
-          status: 'signing',
-          start_at: this._toIso(f.start_at),
-          end_at: this._toIso(f.end_at),
-          signup_start_at: this._toIso(f.signup_start_at),
-          signup_end_at: this._toIso(f.signup_end_at),
-        }
-        await adminCreateActivity(payload)
+      const payload = {
+        title: f.title.trim(),
+        location: f.location.trim(),
+        organizer: f.organizer.trim() || null,
+        description: f.description,
+        cover_url: f.cover_url.trim() || null,
+        capacity: capacityNum,
+        ...times,
       }
+      if (this.data.isEdit) await adminUpdateActivity(this.data.activityId, payload)
+      else await adminCreateActivity({ ...payload, status: 'signing' })
       wx.showToast({ title: '已保存', icon: 'success' })
       setTimeout(() => wx.navigateBack(), 600)
     } catch (e) {

@@ -25,6 +25,10 @@ class ActivityListItem(BaseModel):
     checkin_count: int = 0
 
 
+class MyActivityItem(ActivityListItem):
+    my_checked_in: bool = False
+
+
 class ActivityDetail(ActivityListItem):
     created_by: int | None
     my_signed_up: bool = False
@@ -74,6 +78,7 @@ class CheckinCodeOut(BaseModel):
     activity_id: int
     token: str
     expires_at: datetime
+    qr_data_url: str
 
 
 # ===== admin CRUD =====

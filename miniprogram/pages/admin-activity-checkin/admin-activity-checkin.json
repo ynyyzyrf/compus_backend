@@ -1,6 +1,1 @@
-{
-  "navigationBarTitleText": "签到码",
-  "usingComponents": {
-    "t-button": "tdesign-miniprogram/button/button"
-  }
-}
+{"navigationBarTitleText":"签到码"}

@@ -1,6 +1,8 @@
 """Import every model so SQLAlchemy metadata and Alembic autogenerate see them."""
 
 from app.db.base import Base
+from app.models.media import StoredImage
+from app.models.notification import Notice, Subscription
 from app.models.activity import (
     Activity,
     ActivityCheckin,
@@ -19,7 +21,7 @@ from app.models.relay import Relay, RelayField, RelayResponse
 from app.models.user import User
 
 __all__ = [
-    "Base",
+    "Base", "StoredImage", "Notice", "Subscription",
     "User",
     "Organization",
     "Membership",

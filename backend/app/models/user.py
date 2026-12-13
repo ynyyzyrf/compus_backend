@@ -37,6 +37,8 @@ class User(Base):
     )
     affiliation_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     alumni_discoverable: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    affiliation_note: Mapped[str | None] = mapped_column(String(120))
+    rejection_reason: Mapped[str | None] = mapped_column(String(120))
     missing_class_note: Mapped[str | None] = mapped_column(String(200))
     wechat_id: Mapped[str | None] = mapped_column(String(64))
     email: Mapped[str | None] = mapped_column(String(128))

@@ -1,8 +1,7 @@
 {
   "navigationBarTitleText": "管理中心",
   "usingComponents": {
-    "t-tag": "tdesign-miniprogram/tag/tag",
-    "t-button": "tdesign-miniprogram/button/button",
-    "t-loading": "tdesign-miniprogram/loading/loading"
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-icon": "tdesign-miniprogram/icon/icon"
   }
 }

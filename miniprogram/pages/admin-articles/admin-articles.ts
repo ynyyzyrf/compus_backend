@@ -15,6 +15,7 @@ const STATUS_TABS = [
 
 Page({
   data: {
+    loadFailed: false,
     tabs: STATUS_TABS,
     current: 0,
     items: [] as ArticleAdminOut[],
@@ -39,10 +40,12 @@ Page({
       return
     }
     const status = STATUS_TABS[this.data.current].key as 'draft' | 'published' | 'offline' | undefined
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await adminListArticles({ status, page: 1, page_size: 50 })
       this.setData({ items: page.items, total: page.total })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

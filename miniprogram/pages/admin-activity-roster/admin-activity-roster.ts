@@ -3,7 +3,9 @@ import type { SignupList } from '../../types/api'
 
 Page({
   data: {
+    loadFailed: false,
     activityId: 0,
+    checkinPercent: 0,
     roster: null as SignupList | null,
     loading: true,
   },
@@ -19,10 +21,12 @@ Page({
   },
 
   async fetch() {
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const roster = await adminRoster(this.data.activityId)
-      this.setData({ roster })
+      this.setData({ roster, checkinPercent: Math.round(roster.checkin_rate * 100) })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

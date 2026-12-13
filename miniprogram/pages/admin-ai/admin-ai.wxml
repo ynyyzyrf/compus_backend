@@ -1,7 +1,7 @@
-<view class="ai-page">
+<view class="ai-page {{keyboardHeight ? 'typing' : ''}}" style="height: {{viewportHeight ? viewportHeight + 'px' : '100vh'}}">
   <scroll-view class="chat-scroll" scroll-y scroll-top="{{scrollTop}}" enable-flex>
     <view class="chat-inner">
-      <view class="page-title">{{copy.title}}</view>
+
       <view class="quick-row">
         <view
           wx:for="{{quickQuestions}}"
@@ -29,11 +29,11 @@
       class="chat-input"
       value="{{message}}"
       placeholder="{{copy.placeholder}}"
-      confirm-type="send"
+      confirm-type="send" adjust-position="{{false}}" bindkeyboardheightchange="onKeyboard" bindfocus="onFocus" bindblur="onBlur"
       disabled="{{loading}}"
       bindinput="onInput"
       bindconfirm="onSend"
     />
-    <view class="send-button {{loading ? 'disabled' : ''}}" bindtap="onSend">↑</view>
+    <button class="send-button" aria-label="发送" disabled="{{loading || !message}}" bindtap="onSend">↑</button>
   </view>
 </view>

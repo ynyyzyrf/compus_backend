@@ -7,7 +7,6 @@ const DEFAULT_PROFILE_NAME = '未命名校友'
 
 type FormKey =
   | 'name'
-  | 'name_en'
   | 'phone'
   | 'wechat_id'
   | 'email'
@@ -32,7 +31,11 @@ function leaveProfilePage() {
 }
 
 Page({
+  toggleExtra() { this.setData({ expanded: !this.data.expanded }) },
   data: {
+    loading: false,
+    loadFailed: false,
+    expanded: false,
     lang: locale.get(),
     profile: null as MyProfile | null,
     saving: false,
@@ -43,7 +46,10 @@ Page({
     this.load()
   },
 
+  retryLoad() { void this.load() },
+
   async load() {
+    this.setData({ loading: true, loadFailed: false })
     try {
       const profile = await getMyProfile()
       this.setData({
@@ -52,8 +58,10 @@ Page({
           name: profile.name === DEFAULT_PROFILE_NAME ? '' : profile.name,
         },
       })
-    } catch (e) {
-      console.error('load profile failed', e)
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
     }
   },
 
@@ -63,7 +71,6 @@ Page({
   },
 
   onName(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.onField(e, 'name') },
-  onNameEn(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.onField(e, 'name_en') },
   onPhone(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.onField(e, 'phone') },
   onWechatId(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.onField(e, 'wechat_id') },
   onEmail(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.onField(e, 'email') },
@@ -86,7 +93,6 @@ Page({
     const name = p.name.trim() || p.name_en?.trim() || DEFAULT_PROFILE_NAME
     return {
       name,
-      name_en: cleanStr(p.name_en),
       phone: cleanStr(p.phone),
       wechat_id: cleanStr(p.wechat_id),
       email: cleanStr(p.email),

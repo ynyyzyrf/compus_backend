@@ -143,6 +143,7 @@ def test_user_checkin_via_token(ctx, client):
     code = client.post(
         f"/api/v1/admin/activities/{a.id}/checkin-code", headers=admin_headers
     ).json()
+    assert code["qr_data_url"].startswith("data:image/png;base64,iVBOR")
     token = code["token"]
 
     resp = client.post(
@@ -152,6 +153,8 @@ def test_user_checkin_via_token(ctx, client):
     )
     assert resp.status_code == 200, resp.text
     assert resp.json()["checkin_method"] == "qrcode"
+    mine = client.get("/api/v1/activities/my-signups", headers=headers).json()
+    assert next(row for row in mine if row["id"] == a.id)["my_checked_in"] is True
 
     # duplicate
     resp = client.post(
@@ -243,3 +246,51 @@ def test_admin_create_and_roster(ctx, client):
 
 def test_login_required(client):
     assert client.get("/api/v1/activities").status_code == 401
+
+
+def test_poster_code_access_and_fallback(ctx, client, monkeypatch):
+    from app.services import poster_code
+
+    a = _mk(ctx.db, status=ActivityStatus.SIGNING)
+    url = f"/api/v1/activities/{a.id}/poster-code"
+    headers = _auth(ctx.user("周可欣"))
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=headers).status_code == 204
+    monkeypatch.setattr(poster_code, "optional_code", lambda _: (b"image", "image/png"))
+    result = client.get(url, headers=headers)
+    assert result.status_code == 200 and result.content == b"image"
+    draft = _mk(ctx.db, status=ActivityStatus.DRAFT)
+    url = f"/api/v1/activities/{draft.id}/poster-code"
+    assert client.get(url, headers=_auth(ctx.user("MAG"))).status_code == 404
+
+
+def test_poster_code_ignores_error_response_and_caches_only_images(monkeypatch):
+    import httpx
+
+    from app.services import poster_code
+
+    calls = []
+    jpeg = b"\xff\xd8\xffimage"
+
+    def post(url, **kwargs):
+        calls.append(kwargs["json"])
+        return httpx.Response(
+            200, content=b'{"errcode":40001}' if len(calls) == 1 else jpeg,
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(poster_code, "access_token", lambda: "mock")
+    monkeypatch.setattr(poster_code.httpx, "post", post)
+    poster_code.poster_code.cache_clear()
+    try:
+        with pytest.raises(ValueError):
+            poster_code.poster_code(15, "trial")
+        for _ in range(2):
+            assert poster_code.poster_code(15, "trial") == (jpeg, "image/jpeg")
+        assert len(calls) == 2
+        assert calls[0]["page"] == "pages/login/login" and calls[0]["scene"] == "a15"
+        assert not calls[0]["check_path"]
+        poster_code.poster_code(15, "release")
+        assert calls[-1]["check_path"]
+    finally:
+        poster_code.poster_code.cache_clear()

@@ -23,7 +23,7 @@ class PhotoNotFound(PhotoError):
     pass
 
 
-def _visible_activity(db: Session, activity_id: int) -> Activity:
+def require_visible_activity(db: Session, activity_id: int) -> Activity:
     activity = db.get(Activity, activity_id)
     if activity is None or activity.status == ActivityStatus.DRAFT:
         raise ActivityNotFound("活动不存在")
@@ -31,7 +31,7 @@ def _visible_activity(db: Session, activity_id: int) -> Activity:
 
 
 def list_activity_photos(db: Session, activity_id: int) -> list[Photo]:
-    _visible_activity(db, activity_id)
+    require_visible_activity(db, activity_id)
     return list(
         db.execute(
             select(Photo)
@@ -53,7 +53,7 @@ def submit_activity_photo(
     file_url: str,
     storage: StorageDriver | None = None,
 ) -> Photo:
-    _visible_activity(db, activity_id)
+    require_visible_activity(db, activity_id)
     stored = (storage or get_storage_driver()).normalize_image_url(file_url)
     now = datetime.now(timezone.utc)
     is_admin = user.role == Role.SUPER_ADMIN

@@ -1,6 +1,6 @@
 <wxs src="../../utils/i18n.wxs" module="t" />
 <view class="page-pad">
-  <text class="page-title">{{t.t('articles.title', lang)}}</text>
+
 
   <t-tabs value="{{current}}" bind:change="onTabChange" t-class="tabs-bar">
     <t-tab-panel
@@ -23,7 +23,8 @@
       data-id="{{item.id}}"
       bindtap="onItemTap"
     >
-      <image class="thumb" src="/assets/campus-hero.jpg" mode="aspectFill" />
+      <campus-image wx:if="{{item.cover_url}}" class="thumb" src="{{item.cover_url}}" mode="aspectFill" />
+      <t-icon wx:else name="sound-high" color="#92392c" size="20px"/>
       <view class="content">
         <view class="row1">
           <text class="type">{{item.typeLabel}}</text>

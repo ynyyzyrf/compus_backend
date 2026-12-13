@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query, status
 
+from app.services.images import validate_reference
 from app.core.deps import DbSession, SuperAdmin
 from app.schemas.activity import (
     ActivityAdminOut,
@@ -10,7 +11,7 @@ from app.schemas.activity import (
     SignupList,
 )
 from app.services import activity_service
-from app.services.qr_token import issue_checkin_token
+from app.services.qr_token import checkin_qr_data_url, issue_checkin_token
 
 router = APIRouter(prefix="/admin/activities", tags=["admin/activities"])
 
@@ -57,6 +58,7 @@ def list_activities(
 
 @router.post("", response_model=ActivityAdminOut, status_code=status.HTTP_201_CREATED)
 def create_activity(payload: ActivityCreate, admin: SuperAdmin, db: DbSession) -> ActivityAdminOut:
+    validate_reference(db, payload.cover_url, "activity")
     a = activity_service.create_activity(db, payload, admin)
     return _admin_view(a, {"signup_count": 0, "checkin_count": 0})
 
@@ -65,6 +67,7 @@ def create_activity(payload: ActivityCreate, admin: SuperAdmin, db: DbSession) -
 def update_activity(
     activity_id: int, payload: ActivityUpdate, _: SuperAdmin, db: DbSession
 ) -> ActivityAdminOut:
+    validate_reference(db, payload.cover_url, "activity")
     a = activity_service.update_activity(db, activity_id, payload)
     if a is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="活动不存在")
@@ -86,7 +89,10 @@ def issue_checkin_code(
     if a is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="活动不存在")
     token, expires_at = issue_checkin_token(activity_id)
-    return CheckinCodeOut(activity_id=activity_id, token=token, expires_at=expires_at)
+    return CheckinCodeOut(
+        activity_id=activity_id, token=token, expires_at=expires_at,
+        qr_data_url=checkin_qr_data_url(token),
+    )
 
 
 @router.get("/{activity_id}/signups", response_model=SignupList)

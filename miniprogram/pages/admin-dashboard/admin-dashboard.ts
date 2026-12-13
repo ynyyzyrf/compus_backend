@@ -7,6 +7,7 @@ import { locale, t } from '../../utils/i18n'
 Page({
   data: {
     lang: locale.get(),
+    checkinPercent: 0,
     stats: null as DashboardStats | null,
     loading: true,
     error: '',
@@ -26,7 +27,7 @@ Page({
     this.setData({ lang: locale.get(), loading: true, error: '' })
     try {
       const stats = await getDashboard()
-      this.setData({ stats })
+      this.setData({ stats, checkinPercent: Math.round(stats.recent_checkin_rate * 100) })
     } catch (e) {
       this.setData({
         error: (e as Error).message || '统计载入失败',

@@ -1,4 +1,4 @@
-<view class="page-pad directory-page">
+<view class="page-pad tab-page directory-page">
   <view class="directory-banner">
     <view class="banner-heading">
       <view class="banner-copy">
@@ -32,7 +32,7 @@
   <t-empty wx:elif="{{!loading && members.length === 0}}" description="暂无匹配校友" />
   <view class="members">
     <view class="member" wx:for="{{members}}" wx:key="id" hover-class="member-pressed" data-id="{{item.id}}" bindtap="onMemberTap">
-      <image wx:if="{{item.avatar_url}}" class="avatar" src="{{item.avatar_url}}" mode="aspectFill"
+      <campus-image wx:if="{{item.avatar_url}}" class="avatar" src="{{item.avatar_url}}" mode="aspectFill"
         data-id="{{item.id}}" data-src="{{item.avatar_url}}" binderror="onAvatarError" />
       <image wx:else class="avatar" src="/assets/default-avatar.png" mode="aspectFill" />
       <view class="meta">

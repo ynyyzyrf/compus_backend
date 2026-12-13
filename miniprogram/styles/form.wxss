@@ -1,0 +1,27 @@
+.label, .title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+.label-sub, .sub-label { font-size: 13px; color: var(--secondary); margin: 14px 0 7px; }
+.field + .field { margin-top: 14px; }
+.native-input, .readonly {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+}
+.readonly { height: auto; padding: 12px; }
+.card {
+  --td-input-bg-color: var(--bg);
+  --td-input-vertical-padding: 11px 12px;
+}
+.card t-input, .card t-textarea {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.row { margin-bottom: 10px; }

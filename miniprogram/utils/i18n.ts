@@ -157,7 +157,6 @@ const ZH_CN: Dict = {
   'mine.member_center_sub': '登录后查看会员服务',
   'mine.service_title': '我的服务',
   'mine.service.network': '我的人脉',
-  'mine.contact_us': '联系我们',
   'mine.agreement': '用户协议及隐私协议',
   'mine.menu.profile': '个人名片',
   'mine.menu.my_activities': '我的活动',

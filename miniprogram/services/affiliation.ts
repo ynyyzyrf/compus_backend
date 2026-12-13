@@ -9,11 +9,11 @@ export function getAffiliationOptions(): Promise<AffiliationOption[]> {
   return request<AffiliationOption[]>({ url: '/me/affiliation/options' })
 }
 
-export function submitAffiliation(classId: number, name: string): Promise<Affiliation> {
+export function submitAffiliation(classId: number, name: string, note = ''): Promise<Affiliation> {
   return request<Affiliation>({
     url: '/me/affiliation',
     method: 'POST',
-    data: { class_id: classId, name },
+    data: { class_id: classId, name, note },
     silent: true,
   })
 }

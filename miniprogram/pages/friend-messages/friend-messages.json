@@ -1,1 +1,10 @@
-{"navigationBarTitleText": "好友留言", "disableScroll": true}
+{
+  "navigationBarTitleText": "好友留言",
+  "navigationBarBackgroundColor": "#F8F6F2",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F8F6F2",
+  "disableScroll": true,
+  "usingComponents": {
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

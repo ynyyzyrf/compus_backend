@@ -1,16 +1,13 @@
 <view class="page-pad">
   <view class="search-wrap">
-    <t-input
-      value="{{q}}"
-      placeholder="搜索姓名/手机/微信/公司/职位"
-      bind:change="onSearch"
-      bind:confirm="onSearchSubmit"
-    />
+    <input class="search" value="{{q}}" placeholder="姓名、手机、微信、公司或职位" confirm-type="search" bindinput="onSearch" bindconfirm="onSearchSubmit"/>
+    <view class="action" bindtap="onSearchSubmit">搜索</view>
   </view>
   <view class="muted total">共 {{total}} 人</view>
 
   <t-loading wx:if="{{loading}}" theme="circular" size="40rpx" />
-  <t-empty wx:elif="{{items.length === 0}}" description="无数据" />
+  <button wx:elif="{{loadFailed}}" class="plain-action" bindtap="fetch">加载失败，点击重试</button>
+  <t-empty wx:elif="{{items.length === 0}}" description="{{q ? '没有找到匹配的成员' : '暂无成员'}}"  />
 
   <view wx:else class="list">
     <view class="item" wx:for="{{items}}" wx:key="id">
@@ -28,7 +25,7 @@
       </view>
       <view class="actions-row">
         <view class="action" data-id="{{item.id}}" bindtap="onEdit">编辑</view>
-        <view class="action" data-id="{{item.id}}" bindtap="onToggleStatus">
+        <view class="action {{item.status === 'active' ? 'danger' : ''}}" data-id="{{item.id}}" bindtap="onToggleStatus">
           {{item.status === 'active' ? '停用' : '启用'}}
         </view>
       </view>

@@ -9,8 +9,9 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    select,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, column_property, mapped_column
 
 from app.db.base import Base
 from app.models.enums import (
@@ -105,6 +106,9 @@ class Photo(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     activity_id: Mapped[int] = mapped_column(
         ForeignKey("activities.id", ondelete="CASCADE"), index=True
+    )
+    activity_title = column_property(
+        select(Activity.title).where(Activity.id == activity_id).correlate_except(Activity).scalar_subquery()
     )
     uploader_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")

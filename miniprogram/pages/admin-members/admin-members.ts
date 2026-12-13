@@ -5,6 +5,7 @@ import type { MemberAdminOut } from '../../types/api'
 
 Page({
   data: {
+    loadFailed: false,
     items: [] as MemberAdminOut[],
     total: 0,
     q: '',
@@ -21,10 +22,12 @@ Page({
       setTimeout(() => wx.navigateBack(), 800)
       return
     }
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await listMembers({ q: this.data.q || undefined, page: 1, page_size: 100 })
       this.setData({ items: page.items, total: page.total })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

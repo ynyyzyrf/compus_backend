@@ -12,6 +12,8 @@ from app.api.v1 import (
     auth,
     connections,
     directory,
+    images,
+    notices,
     photos,
     profile,
     relay,
@@ -19,6 +21,8 @@ from app.api.v1 import (
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth.router)
+api_router.include_router(images.router)
+api_router.include_router(notices.router)
 api_router.include_router(directory.router)
 api_router.include_router(connections.router)
 api_router.include_router(articles.router)

@@ -1,0 +1,5 @@
+.reminders { margin: 14px 0; padding: 0 14px; border-radius: 10px; background: #fffcf8; }
+.reminder { display: flex; align-items: center; justify-content: space-between; color: #5a4a40; font-size: 14px; }
+.reminder + .reminder { border-top: 1px solid #efe6da; }
+.toggle { font-family: inherit; padding: 0 4px; margin: 0; line-height: 44px; background: transparent; color: #92392c; font-size: 14px; }
+.toggle::after { border: 0; }

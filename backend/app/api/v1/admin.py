@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -48,6 +50,7 @@ def list_affiliation_requests(reviewer: AffiliationReviewer, db: DbSession) -> l
             "name": user.name,
             "verified_phone": user.verified_phone if reviewer.role == Role.SUPER_ADMIN else None,
             "class_id": user.pending_class_id,
+            "note": user.affiliation_note,
             "org_path": affiliation_service.full_path(tree, user.pending_class_id) if user.pending_class_id in tree.nodes else "班级已失效",
             "requested_at": user.affiliation_requested_at,
         }
@@ -55,17 +58,27 @@ def list_affiliation_requests(reviewer: AffiliationReviewer, db: DbSession) -> l
     ]
 
 
+class ReviewDecision(BaseModel):
+    requested_at: datetime | None = None
+    reason: str = Field(default="", max_length=120)
+
+
 @router.post("/affiliation-requests/{user_id}/approve")
-def approve_affiliation_request(user_id: int, reviewer: AffiliationReviewer, db: DbSession) -> dict:
+def approve_affiliation_request(user_id: int, reviewer: AffiliationReviewer, db: DbSession,
+                              decision: ReviewDecision | None = None) -> dict:
     class_admin_service.require_can_review(db, reviewer, user_id)
-    affiliation_service.review_affiliation(db, user_id, approve=True)
+    affiliation_service.review_affiliation(db, user_id, approve=True,
+                                           expected_at=decision.requested_at if decision else None)
     return {"ok": True}
 
 
 @router.post("/affiliation-requests/{user_id}/reject")
-def reject_affiliation_request(user_id: int, reviewer: AffiliationReviewer, db: DbSession) -> dict:
+def reject_affiliation_request(user_id: int, reviewer: AffiliationReviewer, db: DbSession,
+                              decision: ReviewDecision | None = None) -> dict:
     class_admin_service.require_can_review(db, reviewer, user_id)
-    affiliation_service.review_affiliation(db, user_id, approve=False)
+    affiliation_service.review_affiliation(db, user_id, approve=False,
+                                           reason=decision.reason if decision else "",
+                                           expected_at=decision.requested_at if decision else None)
     return {"ok": True}
 
 

@@ -23,6 +23,10 @@ function leaveProfilePage() {
 
 Page({
   data: {
+    loading: false,
+    loadFailed: false,
+    uploading: false,
+    avatarChanged: false,
     lang: locale.get(),
     profile: null as MyProfile | null,
     nameEnDraft: '',
@@ -35,7 +39,10 @@ Page({
     this.load()
   },
 
+  retryLoad() { void this.load() },
+
   async load() {
+    this.setData({ loading: true, loadFailed: false })
     try {
       const profile = await getMyProfile()
       this.setData({
@@ -46,8 +53,10 @@ Page({
           name: profile.name === DEFAULT_PROFILE_NAME ? '' : profile.name,
         },
       })
-    } catch (e) {
-      console.error('load profile failed', e)
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
     }
   },
 
@@ -85,6 +94,7 @@ Page({
     const name = p.name.trim() || p.name_en?.trim() || DEFAULT_PROFILE_NAME
     return {
       name,
+      ...(this.data.avatarChanged ? { avatar_url: p.avatar_url || null } : {}),
       name_en: cleanStr(p.name_en),
       phone: cleanStr(p.phone),
       wechat_id: cleanStr(p.wechat_id),
@@ -104,8 +114,14 @@ Page({
     }
   },
 
+  imageBusy(e: WechatMiniprogram.CustomEvent<{ value: boolean }>) {
+    this.setData({ uploading: e.detail.value })
+  },
+  imageChanged(e: WechatMiniprogram.CustomEvent<{ value: string }>) {
+    this.setData({ 'profile.avatar_url': e.detail.value, avatarChanged: true })
+  },
   async onSave() {
-    if (this.data.saving) return
+    if (this.data.uploading || this.data.saving) return
     if (!this.data.profile?.name.trim() && !this.data.profile?.name_en?.trim()) {
       wx.showToast({ title: '请填写姓名', icon: 'none' })
       return

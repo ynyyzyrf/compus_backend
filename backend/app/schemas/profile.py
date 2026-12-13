@@ -62,6 +62,7 @@ class MyProfile(BaseModel):
 class MyProfileUpdate(BaseModel):
     """Editable subset of the current user's profile."""
 
+    avatar_url: str | None = Field(default=None, max_length=512)
     name: str | None = Field(default=None, max_length=64)
     name_en: str | None = Field(default=None, max_length=100)
     phone: str | None = Field(default=None, max_length=32)
@@ -118,6 +119,7 @@ class MissingClassReport(BaseModel):
 
 
 class MyAffiliation(BaseModel):
+    rejection_reason: str | None = None
     class_id: int | None = None
     org_path: str = ""
     pending_class_id: int | None = None
@@ -125,6 +127,7 @@ class MyAffiliation(BaseModel):
 
 
 class AffiliationRequest(BaseModel):
+    note: str = Field(default="", max_length=120)
     class_id: int
     name: str | None = Field(default=None, max_length=64)
 

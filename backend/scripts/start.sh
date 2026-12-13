@@ -2,6 +2,7 @@
 set -eu
 
 PORT="${PORT:-8000}"
+export APP_ENV="${APP_ENV:-production}"
 
 if [ -z "${JWT_SECRET:-}" ]; then
   echo "Missing required environment variable: JWT_SECRET"

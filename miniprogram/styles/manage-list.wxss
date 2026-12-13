@@ -1,0 +1,12 @@
+.head, .row1, .row2, .row3, .actions-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.head { justify-content: space-between; margin-bottom: 16px; }
+.head .muted { font-size: 14px; }
+.new-mini { font-size: 15px; font-weight: 500; color: #fff; background: var(--brand); border-radius: 10px; padding: 0 16px; line-height: 44px; }
+.list { margin-top: 14px; padding: 0 16px; background: var(--card); border-radius: 12px; }
+.item { padding: 16px 0 6px; overflow-wrap: anywhere; }
+.item + .item { border-top: 1rpx solid var(--line); }
+.title2, .name { flex: 1; min-width: 0; color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.45; }
+.row2, .item .muted { font-size: 13px; color: var(--secondary); line-height: 1.6; margin-top: 6px; }
+.actions-row, .row3 { justify-content: flex-end; gap: 12px; margin-top: 4px; }
+.action { display: flex; justify-content: center; align-items: center; min-height: 44px; min-width: 44px; font-size: 14px; color: var(--brand); }
+.danger { color: #ad352f; }

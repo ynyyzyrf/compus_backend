@@ -1,7 +1,6 @@
 """Storage driver boundary for activity photos.
 
-The first implementation stores URL metadata only. Binary upload can later be
-implemented by replacing this driver without changing the activity photo API.
+Image bytes are stored by services.images. Photos retain their stable path or a legacy HTTPS URL.
 """
 
 from dataclasses import dataclass

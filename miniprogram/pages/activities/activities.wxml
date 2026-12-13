@@ -1,5 +1,5 @@
 <wxs src="../../utils/i18n.wxs" module="t" />
-<view class="page-pad">
+<view class="page-pad tab-page">
   <scroll-view scroll-x class="pill-scroll" enhanced show-scrollbar="{{false}}">
     <view class="pill-tabs">
       <view
@@ -14,17 +14,12 @@
 
   <t-loading wx:if="{{loading}}" theme="circular" size="40rpx" />
 
-  <t-empty wx:elif="{{activities.length === 0}}" description="{{t.t('common.empty', lang)}}" />
+  <button wx:elif="{{loadFailed}}" class="plain-action" bindtap="fetch">活动加载失败，点击重试</button>
+  <t-empty wx:elif="{{activities.length === 0}}" description="{{current === 'all' ? '暂无活动' : '该分类暂无活动'}}" />
 
   <view wx:else class="activity-list">
     <view class="activity-card" wx:for="{{activities}}" wx:key="id" data-id="{{item.id}}" bindtap="onCardTap">
-      <view class="image-wrap">
-        <image class="cover" src="{{item.cover_url || '/assets/campus-hero.jpg'}}" mode="aspectFill" />
-        <view class="date-badge">
-          <text class="month">{{item.month}}</text>
-          <text class="day">{{item.day}}</text>
-        </view>
-      </view>
+      <campus-image class="cover" src="{{item.cover_url || '/assets/campus-hero.jpg'}}" mode="aspectFill" />
       <view class="body">
         <view class="title">{{item.title}}</view>
         <view class="row"><t-icon name="time" size="28rpx" />{{item.timeText}}</view>

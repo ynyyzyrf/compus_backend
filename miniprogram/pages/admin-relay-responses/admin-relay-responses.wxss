@@ -2,11 +2,14 @@
 .item {
   background: #fff;
   border: 1rpx solid var(--line);
-  border-radius: 24rpx;
+  border-radius: 12px;
   padding: 28rpx;
-  box-shadow: var(--shadow);
 }
-.user { font-size: 30rpx; font-weight: 900; margin-bottom: 14rpx; }
+.user { font-size: 30rpx; font-weight: 600; margin-bottom: 14rpx; }
 .line { display: flex; gap: 20rpx; padding: 10rpx 0; border-top: 1rpx solid var(--line); }
-.label { width: 180rpx; color: var(--muted); flex: 0 0 auto; font-size: 25rpx; }
+.label { width: 32%; overflow-wrap: anywhere; color: var(--secondary); flex: 0 0 auto; font-size: 25rpx; }
 .value { flex: 1; color: var(--ink); font-size: 26rpx; word-break: break-all; }
+@media (max-width: 360px) {
+  .line { flex-direction: column; gap: 5px; }
+  .label { width: 100%; }
+}

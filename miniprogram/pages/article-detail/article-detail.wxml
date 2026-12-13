@@ -13,6 +13,7 @@
       </view>
       <view class="title">{{article.title}}</view>
       <view wx:if="{{article.summary}}" class="summary">{{article.summary}}</view>
+      <campus-image wx:if="{{article.cover_url}}" style="display:block;width:100%;height:360rpx;margin:24rpx 0;border-radius:10px" src="{{article.cover_url}}" preview="{{true}}" />
       <view class="content">{{article.content}}</view>
     </view>
   </block>

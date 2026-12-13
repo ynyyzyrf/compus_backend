@@ -1,9 +1,11 @@
-import { listActivityPhotos, submitActivityPhoto } from '../../services/photos'
+import { chooseImage, uploadImage } from '../../services/images'
+import { listActivityPhotos } from '../../services/photos'
 import type { PhotoOut } from '../../types/api'
 import { locale, t } from '../../utils/i18n'
 
 Page({
   data: {
+    loadFailed: false,
     lang: locale.get(),
     activityId: 0,
     photos: [] as PhotoOut[],
@@ -41,10 +43,12 @@ Page({
 
   async load() {
     if (!this.data.activityId) return
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const photos = await listActivityPhotos(this.data.activityId)
       this.setData({ photos })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }
@@ -52,20 +56,15 @@ Page({
 
   async onUpload() {
     if (this.data.uploading || !this.data.activityId) return
+    this.setData({ uploading: true })
     try {
-      const res = await wx.chooseMedia({
-        count: 1,
-        mediaType: ['image'],
-        sourceType: ['album', 'camera'],
-      })
-      const fileUrl = res.tempFiles[0]?.tempFilePath
-      if (!fileUrl) return
-      this.setData({ uploading: true })
-      await submitActivityPhoto(this.data.activityId, fileUrl)
-      wx.showToast({ title: t('photos.album.submitted'), icon: 'success' })
-      await this.load()
-    } catch {
-      wx.showToast({ title: t('common.cancel'), icon: 'none' })
+      const file = await chooseImage()
+      if (!file) return
+      const photo = await uploadImage<PhotoOut>('/activities/' + this.data.activityId + '/photos/upload', file)
+      wx.showToast({ title: photo.status === 'approved' ? '已发布' : '已提交审核', icon: 'success' })
+      await this.load().catch(() => wx.showToast({ title: '上传成功，请下拉刷新', icon: 'none' }))
+    } catch (error) {
+      wx.showToast({ title: (error as Error).message || '上传失败', icon: 'none' })
     } finally {
       this.setData({ uploading: false })
     }

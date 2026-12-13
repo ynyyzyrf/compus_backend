@@ -1,7 +1,10 @@
 <view class="administrators-page">
   <view wx:if="{{loading}}" class="state">正在加载…</view>
   <block wx:else>
-    <view class="class-name">{{className}}</view>
+    <view class="class-heading">
+      <view class="class-name">{{className}}</view>
+      <button wx:if="{{className}}" class="text-action" size="mini" open-type="share">邀请同学</button>
+    </view>
     <view class="section-heading">已设管理员 <text class="count">{{administrators.length}} 人</text></view>
     <view class="people-list">
       <view wx:for="{{administrators}}" wx:key="id" class="person-row">

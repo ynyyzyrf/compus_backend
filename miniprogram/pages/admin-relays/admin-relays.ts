@@ -28,6 +28,7 @@ function toCard(item: RelayListItem): RelayAdminCard {
 
 Page({
   data: {
+    loadFailed: false,
     lang: locale.get(),
     items: [] as RelayAdminCard[],
     loading: false,
@@ -39,10 +40,12 @@ Page({
   },
 
   async fetch() {
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await adminListRelays({ page_size: 50 })
       this.setData({ items: page.items.map(toCard) })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

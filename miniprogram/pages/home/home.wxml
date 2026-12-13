@@ -38,7 +38,7 @@
     <view class="home-list">
       <view wx:for="{{latestActivities}}" wx:key="id" class="home-row home-activity-row"
         hover-class="home-row-pressed" aria-role="button" data-id="{{item.id}}" bindtap="goActivityDetail">
-        <image class="home-thumb home-activity-preview" src="{{item.previewUrl}}" mode="aspectFill"
+        <campus-image class="home-thumb home-activity-preview" src="{{item.previewUrl}}" mode="aspectFill"
           data-id="{{item.id}}" data-src="{{item.previewUrl}}" binderror="onActivityPreviewError" />
         <view class="home-row-body">
           <view class="home-row-title">{{item.title}}</view>
@@ -66,7 +66,7 @@
     <view class="home-list">
       <view wx:for="{{latestArticles}}" wx:key="id" class="home-row {{item.cover_url ? 'home-article-with-cover' : ''}}"
         hover-class="home-row-pressed" aria-role="button" data-id="{{item.id}}" bindtap="goArticleDetail">
-        <image wx:if="{{item.cover_url}}" class="home-thumb" src="{{item.cover_url}}" mode="aspectFill"
+        <campus-image wx:if="{{item.cover_url}}" class="home-thumb" src="{{item.cover_url}}" mode="aspectFill"
           data-id="{{item.id}}" binderror="onArticleCoverError" />
         <view class="home-row-body">
           <view class="home-article-heading">

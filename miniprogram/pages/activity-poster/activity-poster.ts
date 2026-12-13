@@ -1,144 +1,109 @@
 import { getActivity } from '../../services/activities'
+import { downloadPosterCode, resolveImage } from '../../services/images'
+import { localMinute } from '../../utils/local-time'
+import { t } from '../../utils/i18n'
 import type { ActivityDetail } from '../../types/api'
-import { locale, t } from '../../utils/i18n'
 
-function fmtDate(iso: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const h = String(d.getHours()).padStart(2, '0')
-  const min = String(d.getMinutes()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day} ${h}:${min}`
+async function loadCover(src: string | null | undefined) {
+  if (src) {
+    try {
+      return await wx.getImageInfo({ src: await resolveImage(src) })
+    } catch { /* Use the home cover when the original is unavailable. */ }
+  }
+  return { ...await wx.getImageInfo({ src: '/assets/home-campus.jpg' }), path: '/assets/home-campus.jpg' }
+}
+
+function drawLines(ctx: WechatMiniprogram.CanvasContext, value: string, y: number, step: number, limit: number) {
+  let line = ''
+  for (const char of Array.from(value.replace(/\s+/g, ' '))) {
+    if (ctx.measureText(line + char).width > 327) {
+      if (--limit === 0) {
+        const chars = Array.from(line)
+        while (chars.length && ctx.measureText(chars.join('') + '…').width > 327) chars.pop()
+        ctx.fillText(chars.join('') + '…', 24, y)
+        return
+      }
+      ctx.fillText(line, 24, y)
+      line = ''
+      y += step
+    }
+    line += char
+  }
+  ctx.fillText(line, 24, y)
 }
 
 Page({
   data: {
-    lang: locale.get(),
+    id: 0,
     activity: null as ActivityDetail | null,
-    loading: true,
-    drawing: false,
     posterPath: '',
-    title: '',
-    saveText: '',
+    loading: false,
   },
 
-  onLoad(opts: Record<string, string | undefined>) {
-    const id = Number(opts.id)
-    this.setData({
-      lang: locale.get(),
-      title: t('poster.title'),
-      saveText: t('poster.save'),
-    })
-    wx.setNavigationBarTitle({ title: t('poster.title') })
-    if (Number.isFinite(id)) this.load(id)
+  onLoad(options: Record<string, string | undefined>) {
+    this.setData({ id: Number(options.id) || 0 })
+    void this.load()
   },
 
-  async load(id: number) {
+  async load() {
+    if (this.data.loading || !this.data.id) return
     this.setData({ loading: true })
     try {
-      const activity = await getActivity(id)
+      const activity = await getActivity(this.data.id)
       this.setData({ activity })
-      setTimeout(() => this.drawPoster(), 100)
+      const [cover, code] = await Promise.all([
+        loadCover(activity.cover_url),
+        activity.status === 'draft' ? '' : downloadPosterCode(activity.id),
+      ])
+      const height = code ? 570 : 490
+      const ctx = wx.createCanvasContext('posterCanvas')
+      ctx.setFillStyle('#fffcf8')
+      ctx.fillRect(0, 0, 375, height)
+      const scale = Math.max(375 / cover.width, 210 / cover.height)
+      const w = 375 / scale
+      const h = 210 / scale
+      ctx.drawImage(cover.path, (cover.width - w) / 2, (cover.height - h) / 2, w, h, 0, 0, 375, 210)
+      ctx.setFillStyle('#92392c')
+      ctx.setFontSize(14)
+      drawLines(ctx, activity.organizer || '校友活动', 244, 20, 1)
+      ctx.setFillStyle('#332820')
+      ctx.setFontSize(23)
+      drawLines(ctx, activity.title, 282, 32, 2)
+      ctx.setFillStyle('#76665a')
+      ctx.setFontSize(15)
+      drawLines(ctx, '时间   ' + localMinute(activity.start_at).replace('T', ' '), 354, 22, 1)
+      drawLines(ctx, '地点   ' + activity.location, 384, 22, 2)
+      ctx.setFillStyle('#e9e0d5')
+      ctx.fillRect(24, 430, 327, 1)
+      ctx.setFillStyle('#92392c')
+      ctx.setFontSize(17)
+      ctx.fillText('圆螺岭同学录', 24, code ? 494 : 467)
+      if (code) {
+        ctx.drawImage(code, 241, 445, 110, 110)
+        ctx.setFillStyle('#76665a')
+        ctx.setFontSize(13)
+        ctx.fillText('微信扫码查看活动', 24, 522)
+      }
+      await new Promise<void>(resolve => ctx.draw(false, resolve))
+      const result = await wx.canvasToTempFilePath({
+        canvasId: 'posterCanvas', width: 375, height, destWidth: 750, destHeight: height * 2,
+      })
+      this.setData({ posterPath: result.tempFilePath })
+    } catch {
+      this.setData({ posterPath: '' })
     } finally {
       this.setData({ loading: false })
     }
   },
 
-  drawRoundRect(ctx: WechatMiniprogram.CanvasContext, x: number, y: number, w: number, h: number, r: number) {
-    ctx.beginPath()
-    ctx.moveTo(x + r, y)
-    ctx.lineTo(x + w - r, y)
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r)
-    ctx.lineTo(x + w, y + h - r)
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
-    ctx.lineTo(x + r, y + h)
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r)
-    ctx.lineTo(x, y + r)
-    ctx.quadraticCurveTo(x, y, x + r, y)
-    ctx.closePath()
-  },
-
-  wrapText(ctx: WechatMiniprogram.CanvasContext, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines: number) {
-    let line = ''
-    let lines = 0
-    for (let i = 0; i < text.length; i += 1) {
-      const testLine = line + text[i]
-      if (ctx.measureText(testLine).width > maxWidth && line) {
-        ctx.fillText(line, x, y)
-        y += lineHeight
-        line = text[i]
-        lines += 1
-        if (lines >= maxLines - 1) break
-      } else {
-        line = testLine
-      }
-    }
-    if (line && lines < maxLines) ctx.fillText(line, x, y)
-  },
-
-  drawPoster() {
-    const activity = this.data.activity
-    if (!activity) return
-    this.setData({ drawing: true })
-    const ctx = wx.createCanvasContext('posterCanvas')
-    ctx.setFillStyle('#f7f3ef')
-    ctx.fillRect(0, 0, 375, 667)
-
-    ctx.setFillStyle('#ffffff')
-    this.drawRoundRect(ctx, 18, 18, 339, 631, 18)
-    ctx.fill()
-
-    ctx.drawImage('/assets/campus-hero.jpg', 18, 18, 339, 190)
-    ctx.setFillStyle('rgba(8, 21, 42, 0.54)')
-    ctx.fillRect(18, 134, 339, 74)
-    ctx.setFillStyle('#ffffff')
-    ctx.setFontSize(18)
-    ctx.fillText(activity.organizer || '圆螺岭同学录', 38, 172)
-
-    ctx.setFillStyle('#101828')
-    ctx.setFontSize(24)
-    this.wrapText(ctx, activity.title, 38, 252, 299, 32, 2)
-
-    ctx.setFillStyle('#7d6f68')
-    ctx.setFontSize(15)
-    ctx.fillText(`${t('poster.time')}: ${fmtDate(activity.start_at)}`, 38, 336)
-    ctx.fillText(`${t('poster.place')}: ${activity.location}`, 38, 366)
-    ctx.fillText(`${t('poster.signup')}: ${activity.signup_count} ${t('poster.people')}`, 38, 396)
-
-    ctx.setFillStyle('#b92722')
-    this.drawRoundRect(ctx, 38, 436, 180, 40, 20)
-    ctx.fill()
-    ctx.setFillStyle('#ffffff')
-    ctx.setFontSize(16)
-    ctx.fillText(t('poster.cta'), 66, 462)
-
-    ctx.setFillStyle('#fff4e1')
-    this.drawRoundRect(ctx, 245, 438, 82, 82, 10)
-    ctx.fill()
-    ctx.setFillStyle('#b92722')
-    ctx.setFontSize(13)
-    ctx.fillText('MINI', 270, 475)
-    ctx.fillText('CODE', 268, 496)
-
-    ctx.setFillStyle('#7d6f68')
-    ctx.setFontSize(12)
-    ctx.fillText(t('poster.scan_hint'), 38, 566)
-    ctx.fillText('圆螺岭同学录 · 同窗聚力 · 商通全球', 38, 594)
-
-    ctx.draw(false, () => {
-      wx.canvasToTempFilePath({
-        canvasId: 'posterCanvas',
-        success: (res) => this.setData({ posterPath: res.tempFilePath }),
-        complete: () => this.setData({ drawing: false }),
-      })
-    })
+  onShareAppMessage() {
+    return { title: this.data.activity?.title || '校友活动', path: '/pages/login/login?activity=' + this.data.id }
   },
 
   async onSave() {
     const path = this.data.posterPath
     if (!path) {
-      this.drawPoster()
+      void this.load()
       return
     }
     try {

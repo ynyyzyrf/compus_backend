@@ -4,6 +4,7 @@
     wx:key="value"
     value="{{item.value}}"
     icon="{{item.icon}}"
+    badge-props="{{ {dot: item.value === 'mine' && hasUnread, visible: true} }}"
   >
     {{item.label}}
   </t-tab-bar-item>

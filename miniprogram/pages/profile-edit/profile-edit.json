@@ -1,8 +1,9 @@
 {
   "navigationBarTitleText": "个人名片",
   "usingComponents": {
-    "t-button": "tdesign-miniprogram/button/button",
+    "image-picker": "/components/image-picker/index",
     "t-input": "tdesign-miniprogram/input/input",
-    "t-textarea": "tdesign-miniprogram/textarea/textarea"
+    "t-textarea": "tdesign-miniprogram/textarea/textarea",
+    "date-time": "/components/date-time/index"
   }
 }

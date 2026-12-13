@@ -31,7 +31,7 @@ function toCard(item: ActivityListItem): MyActivityCard {
     ...item,
     timeText: `${fmtDateTime(item.start_at)} - ${fmtDateTime(item.end_at).slice(-5)}`,
     countText: t('activities.count.signup', { count: item.signup_count }),
-    statusText: t(`activities.status.${item.status}`),
+    statusText: item.my_checked_in ? '已签到' : item.status === 'finished' ? '已结束' : '已报名',
     statusClass: statusClass(item.status),
   }
 }
@@ -39,15 +39,13 @@ function toCard(item: ActivityListItem): MyActivityCard {
 Page({
   data: {
     lang: locale.get(),
+    loadFailed: false,
     items: [] as MyActivityCard[],
     loading: false,
   },
 
-  onLoad() {
-    this.load()
-  },
-
   onShow() {
+    void this.load()
     this.setData({ lang: locale.get() })
   },
 
@@ -56,11 +54,12 @@ Page({
   },
 
   async load() {
-    this.setData({ loading: true })
+    this.setData({ loading: true, loadFailed: false })
     try {
       const items = await listMyActivities()
       this.setData({ items: items.map(toCard) })
     } catch (e) {
+      this.setData({ loadFailed: true })
       wx.showToast({ title: (e as Error).message || t('activities.load_failed'), icon: 'none' })
     } finally {
       this.setData({ loading: false })

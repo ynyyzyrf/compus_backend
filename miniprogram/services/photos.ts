@@ -14,14 +14,6 @@ export function listActivityPhotos(activityId: number): Promise<PhotoOut[]> {
   return request<PhotoOut[]>({ url: `/activities/${activityId}/photos` })
 }
 
-export function submitActivityPhoto(activityId: number, fileUrl: string): Promise<PhotoOut> {
-  return request<PhotoOut>({
-    url: `/activities/${activityId}/photos`,
-    method: 'POST',
-    data: { file_url: fileUrl },
-  })
-}
-
 export function listMyPhotos(params: { page?: number; page_size?: number } = {}): Promise<PhotoPage> {
   return request<PhotoPage>({ url: `/me/photos${qs(params)}` })
 }

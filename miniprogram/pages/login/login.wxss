@@ -5,10 +5,10 @@ page { background: #fcf7ef; }
 .campus-hero { position: relative; flex: none; height: 39vh; min-height: 360rpx; max-height: 600rpx; }
 .campus-photo { display: block; width: 100%; height: 100%; background: #e0dccb; }
 .photo-fade { position: absolute; right: 0; bottom: -1rpx; left: 0; height: 110rpx; background: linear-gradient(180deg, rgba(252,247,239,0), #fcf7ef); pointer-events: none; }
-.login-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; margin-top: -10rpx; padding: 0 44rpx 92rpx; padding-bottom: calc(92rpx + env(safe-area-inset-bottom)); }
-.brand-signature { display: flex; align-items: center; gap: 14rpx; color: #8f2d23; font-size: 30rpx; font-weight: 700; }
+.login-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; margin-top: -10rpx; padding: 0 16px 92rpx; padding-bottom: calc(92rpx + env(safe-area-inset-bottom)); }
+.brand-signature { display: flex; align-items: center; gap: 14rpx; color: #8f2d23; font-size: 30rpx; font-weight: 600; }
 .brand-seal { display: block; flex: none; width: 58rpx; height: 58rpx; border-radius: 13rpx; }
-.welcome-title { margin-top: 16rpx; color: #382414; font-family: 'Songti SC', 'STSong', 'SimSun', serif; font-size: 72rpx; font-weight: 700; line-height: 1.3; letter-spacing: 2rpx; }
+.welcome-title { margin-top: 16rpx; color: #382414; font-family: inherit; font-size: 72rpx; font-weight: 600; line-height: 1.3; letter-spacing: 2rpx; }
 .welcome-description { margin-top: 12rpx; color: #6d5548; font-size: 27rpx; line-height: 1.6; }
 .welcome-rule { width: 62rpx; height: 7rpx; margin-top: 20rpx; border-radius: 4rpx; background: var(--brand); }
 .login-features { display: flex; align-items: stretch; margin: 52rpx -8rpx 0; }

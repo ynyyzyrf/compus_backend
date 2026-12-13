@@ -3,6 +3,7 @@
   "navigationBarBackgroundColor": "#f7f3ef",
   "backgroundColor": "#f7f3ef",
   "usingComponents": {
+    "reminder-options": "/components/reminders/index",
     "academic-filters": "/components/academic-filters/index",
     "t-icon": "tdesign-miniprogram/icon/icon"
   }

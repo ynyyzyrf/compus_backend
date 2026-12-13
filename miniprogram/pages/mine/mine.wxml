@@ -11,7 +11,7 @@
     </view>
     <view class="profile-hero {{affiliationText ? 'has-notice' : ''}}">
       <view class="guest-login-hit {{isGuest ? 'active' : ''}}" bindtap="goLoginIfGuest">
-        <image class="avatar big" src="{{user && user.avatar_url ? user.avatar_url : '/assets/default-avatar.png'}}" mode="aspectFill"
+        <campus-image class="avatar big" src="{{user && user.avatar_url ? user.avatar_url : '/assets/default-avatar.png'}}" mode="aspectFill"
           data-id="{{user.id}}" data-src="{{user.avatar_url}}" binderror="onAvatarError" />
         <view class="hero-info">
           <view class="name-line">
@@ -25,20 +25,26 @@
     </view>
   </view>
 
+  <view wx:if="{{rejectionReason}}" class="review-result">班级申请已退回。{{rejectionReason}}</view>
+
   <view class="service-card">
     <view class="section-title">{{t.t('mine.service_title', lang)}}</view>
     <view class="service-grid">
       <view class="service-item" bindtap="goMyActivities">
-        <view class="service-icon">活</view>
+        <view class="service-icon"><t-icon name="calendar" size="23px"/></view>
         <text>{{t.t('mine.menu.my_activities', lang)}}</text>
       </view>
       <view class="service-item" aria-role="button" aria-label="{{showRelayDot ? '我的接龙，有进行中的接龙' : '我的接龙'}}" bindtap="goRelays">
         <view class="service-icon">
-          <text>表</text>
+          <t-icon name="form" size="23px"/>
           <view wx:if="{{showRelayDot}}" class="service-dot" />
         </view>
         <text>{{t.t('mine.menu.my_relays', lang)}}</text>
       </view>
+      <button wx:if="{{myClassId}}" class="service-item invite" open-type="share">
+        <view class="service-icon"><t-icon name="user-add" size="23px" /></view>
+        <text>邀请同学</text>
+      </button>
     </view>
   </view>
 
@@ -58,10 +64,6 @@
     </view>
     <view wx:if="{{user && !isGuest}}" class="menu-item" bindtap="goSettings">
       <text>设置</text>
-      <t-icon class="arrow muted" name="chevron-right" size="30rpx" />
-    </view>
-    <view class="menu-item" bindtap="comingSoon">
-      <text>{{t.t('mine.contact_us', lang)}}</text>
       <t-icon class="arrow muted" name="chevron-right" size="30rpx" />
     </view>
     <view class="menu-item" bindtap="comingSoon">

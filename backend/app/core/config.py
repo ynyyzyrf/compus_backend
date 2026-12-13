@@ -1,7 +1,13 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, BaseModel, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class ReminderTemplate(BaseModel):
+    template_id: str = Field(pattern=r"^[\w-]{1,128}$")
+    fields: dict[str, Literal["title", "result", "time"]] = Field(min_length=1)
 
 
 class Settings(BaseSettings):
@@ -27,6 +33,10 @@ class Settings(BaseSettings):
     wechat_secret: str = ""
     # True only in local dev: bypass jscode2session and enable dev impersonation.
     wechat_mock_login: bool = False
+    wechat_poster_version: Literal["develop", "trial", "release"] = "release"
+    wechat_notifications: bool = False
+    wechat_templates: dict[Literal["request", "message", "review"], ReminderTemplate] = Field(default_factory=dict)
+    wechat_message_state: Literal["developer", "trial", "formal"] = "formal"
 
     cors_origins: str = ""
 
@@ -45,6 +55,23 @@ class Settings(BaseSettings):
         if value.startswith("postgresql://"):
             return "postgresql+psycopg://" + value.removeprefix("postgresql://")
         return value
+
+    @model_validator(mode="after")
+    def check_production(self):
+        self.app_env = self.app_env.strip().lower()
+        if self.wechat_mock_login and self.app_env not in ("development", "dev", "test", "local"):
+            raise ValueError("仅本地开发和测试环境可开启模拟登录")
+        if self.app_env in ("production", "prod"):
+            self.app_env = "production"
+            if not self.wechat_appid.strip() or not self.wechat_secret.strip():
+                raise ValueError("正式环境必须配置微信凭据")
+        if self.wechat_notifications:
+            ids = {t.template_id for t in self.wechat_templates.values()}
+            if not ids or len(ids) != len(self.wechat_templates) or self.wechat_mock_login:
+                raise ValueError("推送须配置独立的微信模板并关闭模拟登录")
+            if not self.wechat_appid or not self.wechat_secret:
+                raise ValueError("缺少微信配置")
+        return self
 
     @property
     def is_dev(self) -> bool:

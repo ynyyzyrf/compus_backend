@@ -11,6 +11,7 @@ Page({
   data: {
     activityId: 0,
     token: '',
+    qr: '',
     expiresAtText: '',
     loading: false,
   },
@@ -25,11 +26,11 @@ Page({
   },
 
   async refresh() {
-    if (!this.data.activityId) return
-    this.setData({ loading: true })
+    if (!this.data.activityId || this.data.loading) return
+    this.setData({ loading: true, token: '', qr: '' })
     try {
       const r = await adminIssueCheckinCode(this.data.activityId)
-      this.setData({ token: r.token, expiresAtText: fmt(r.expires_at) })
+      this.setData({ qr: r.qr_data_url || '', token: r.token, expiresAtText: fmt(r.expires_at) })
     } catch {
       wx.showToast({ title: '生成失败', icon: 'none' })
     } finally {
@@ -39,7 +40,10 @@ Page({
 
   copyToken() {
     if (!this.data.token) return
-    wx.setClipboardData({ data: this.data.token })
-    wx.showToast({ title: '已复制 token', icon: 'success' })
+    wx.setClipboardData({ data: this.data.token, fail: () => wx.showToast({ title: '复制失败', icon: 'none' }) })
+  },
+
+  onImageError() {
+    this.setData({ qr: '' })
   },
 })

@@ -1,10 +1,10 @@
 <view class="page-pad">
   <t-loading wx:if="{{loading}}" theme="circular" size="40rpx" />
-  <t-empty wx:elif="{{!activity}}" description="活动不存在" />
+  <button wx:elif="{{!activity}}" class="plain-action" bindtap="retryLoad">未能打开活动，点击重试</button>
 
   <block wx:elif="{{activity}}">
     <view class="hero">
-      <image class="hero-img" src="/assets/campus-hero.jpg" mode="aspectFill" />
+      <campus-image class="hero-img" src="{{activity.cover_url || '/assets/campus-hero.jpg'}}" mode="aspectFill" />
       <view class="hero-mask"></view>
       <view class="hero-copy">
         <view class="title">{{activity.title}}</view>
@@ -33,12 +33,12 @@
 
     <view class="quick-row">
       <view class="quick-action" bindtap="goAlbum">
-        <view class="qa-icon">相</view>
+        <view class="qa-icon"><t-icon name="image" size="24px"/></view>
         <view class="qa-title">活动相册</view>
         <view class="qa-sub">查看与投稿照片</view>
       </view>
       <view class="quick-action" bindtap="goPoster">
-        <view class="qa-icon blue">海</view>
+        <view class="qa-icon"><t-icon name="share" size="24px"/></view>
         <view class="qa-title">分享海报</view>
         <view class="qa-sub">生成保存到相册</view>
       </view>
@@ -53,14 +53,14 @@
 
     <view class="actions">
       <t-button
-        wx:if="{{!activity.my_signed_up && !activity.my_checked_in}}"
+        wx:if="{{!activity.my_signed_up && !activity.my_checked_in && activity.status !== 'finished' && activity.status !== 'draft'}}"
         theme="primary"
         size="large"
         block
         bindtap="openSignupSheet"
       >立即报名</t-button>
       <t-button
-        wx:if="{{activity.my_signed_up && !activity.my_checked_in}}"
+        wx:if="{{activity.my_signed_up && !activity.my_checked_in && activity.status !== 'finished'}}"
         theme="default"
         variant="outline"
         size="large"
@@ -68,8 +68,8 @@
         bindtap="onCancelSignup"
       >取消报名</t-button>
       <t-button
-        wx:if="{{activity.my_signed_up}}"
-        theme="success"
+        wx:if="{{activity.my_signed_up && !activity.my_checked_in && activity.status !== 'finished'}}"
+        theme="primary"
         size="large"
         block
         bindtap="openCheckinSheet"
@@ -85,25 +85,26 @@
           <view class="sheet-title">活动报名</view>
           <view class="field">
             <view class="lbl2">手机号</view>
-            <input class="native-input" value="{{phone}}" placeholder="13800000000" bindinput="onPhone" maxlength="32" />
+            <input class="native-input" cursor-spacing="32" value="{{phone}}" placeholder="13800000000" bindinput="onPhone" maxlength="32" />
           </view>
           <view class="field">
             <view class="lbl2">备注</view>
-            <input class="native-input" value="{{remark}}" placeholder="选填" bindinput="onRemark" maxlength="500" />
+            <input class="native-input" cursor-spacing="32" value="{{remark}}" placeholder="选填" bindinput="onRemark" maxlength="500" />
           </view>
           <t-button theme="primary" size="large" loading="{{submitting}}" block bindtap="onConfirmSignup">确认报名</t-button>
         </block>
 
         <block wx:elif="{{sheetMode === 'checkin'}}">
           <view class="sheet-title">扫码签到</view>
-          <view class="muted small">请让管理员出示活动签到码，或粘贴 token</view>
+          <view class="muted small">请扫描管理员出示的签到码</view>
           <view class="field">
-            <view class="lbl2">签到 token</view>
-            <input class="native-input" value="{{scanToken}}" placeholder="扫码后自动填入" bindinput="onScanToken" />
+            <view class="lbl2">签到码</view>
+            <view wx:if="{{scanned}}" class="muted">已识别签到码，请确认签到</view>
+            <input wx:else class="native-input" cursor-spacing="32" value="{{scanToken}}" placeholder="也可以粘贴签到码" maxlength="1024" bindinput="onScanToken" />
           </view>
-          <t-button theme="default" variant="outline" size="large" block bindtap="onScanCode">打开扫一扫</t-button>
+          <t-button theme="default" variant="outline" size="large" block bindtap="onScanCode">{{scanned ? '重新扫码' : '打开扫一扫'}}</t-button>
           <view style="height: 24rpx"></view>
-          <t-button theme="success" size="large" loading="{{submitting}}" block bindtap="onConfirmCheckin">确认签到</t-button>
+          <t-button theme="primary" size="large" loading="{{submitting}}" block disabled="{{submitting || !scanToken}}" bindtap="onConfirmCheckin">确认签到</t-button>
         </block>
       </view>
     </view>

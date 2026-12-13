@@ -1,7 +1,10 @@
 <view class="page-pad poster-page">
-  <view class="page-title">{{title}}</view>
-  <view class="canvas-wrap">
-    <canvas canvas-id="posterCanvas" class="poster-canvas" />
-  </view>
-  <t-button theme="primary" size="large" block loading="{{drawing}}" bindtap="onSave">{{saveText}}</t-button>
+  <canvas canvas-id="posterCanvas" class="canvas"/>
+  <view wx:if="{{loading}}" class="muted">正在生成海报…</view>
+  <block wx:elif="{{posterPath}}">
+    <image class="poster" mode="widthFix" src="{{posterPath}}"/>
+    <button class="primary-action" bindtap="onSave">保存到相册</button>
+  </block>
+  <button wx:else class="plain-action" bindtap="load">海报生成失败，点击重试</button>
+  <button wx:if="{{activity && activity.status !== 'draft'}}" class="plain-action" open-type="share">分享活动给好友</button>
 </view>

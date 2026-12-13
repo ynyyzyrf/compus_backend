@@ -9,6 +9,11 @@ type ChatMessage = {
 
 let messageSeq = 0
 
+function windowHeight() {
+  const sdk = wx as typeof wx & { getWindowInfo?: () => { windowHeight: number } }
+  return sdk.getWindowInfo?.().windowHeight || wx.getSystemInfoSync().windowHeight
+}
+
 Page({
   data: {
     lang: locale.get(),
@@ -16,6 +21,8 @@ Page({
     messages: [] as ChatMessage[],
     quickQuestions: [] as string[],
     scrollTop: 0,
+    keyboardHeight: 0,
+    viewportHeight: 0,
     loading: false,
     copy: {
       title: '',
@@ -26,7 +33,12 @@ Page({
     },
   },
 
+  _fullHeight: 0,
+  _focused: false,
+
   onShow() {
+    this._fullHeight = windowHeight()
+    this.setData({ viewportHeight: this._fullHeight, keyboardHeight: 0 })
     const copy = {
       title: t('ai.title'),
       placeholder: t('ai.placeholder'),
@@ -52,6 +64,25 @@ Page({
     wx.setNavigationBarTitle({ title: t('ai.title') })
   },
 
+  onResize({ size }: { size: { windowHeight: number } }) {
+    if (!this._focused && !this.data.keyboardHeight) this._fullHeight = size.windowHeight
+    this.updateViewport(this.data.keyboardHeight, size.windowHeight)
+  },
+
+  updateViewport(keyboardHeight: number, current: number) {
+    // Android may already have resized the window before the keyboard event.
+    const viewportHeight = keyboardHeight ? Math.min(current, this._fullHeight - keyboardHeight) : current
+    this.setData({ keyboardHeight, viewportHeight: Math.max(0, viewportHeight) })
+    this.scrollToBottom()
+  },
+
+  onKeyboard(e: WechatMiniprogram.CustomEvent<{ height: number }>) {
+    this.updateViewport(Math.max(0, e.detail.height || 0), windowHeight())
+  },
+
+  onFocus() { this._focused = true },
+  onBlur() { this._focused = false },
+
   onInput(e: WechatMiniprogram.CustomEvent<{ value: string }>) {
     this.setData({ message: e.detail.value })
   },
@@ -72,7 +103,7 @@ Page({
 
   scrollToBottom() {
     wx.nextTick(() => {
-      this.setData({ scrollTop: messageSeq * 10000 })
+      this.setData({ scrollTop: this.data.scrollTop + 10000 })
     })
   },
 

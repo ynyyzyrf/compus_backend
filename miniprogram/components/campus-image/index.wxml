@@ -1,0 +1,2 @@
+<view wx:if="{{failed}}" class="error">图片不可用</view>
+<image class="picture" wx:elif="{{path}}" src="{{path}}" mode="{{mode}}" binderror="fail" bindtap="enlarge" />

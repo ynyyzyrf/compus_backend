@@ -1,0 +1,6 @@
+<view wx:if="{{items.length}}" class="reminders">
+  <view wx:for="{{items}}" wx:key="kind" class="reminder">
+    <text>{{item.label}}微信提醒</text>
+    <button class="toggle" bindtap="toggle" data-kind="{{item.kind}}" disabled="{{busy}}">{{item.active ? '取消提醒' : '订阅一次'}}</button>
+  </view>
+</view>

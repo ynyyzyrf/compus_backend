@@ -10,10 +10,14 @@ import type { OrgNode } from '../../types/api'
 
 Page({
   data: {
+    loading: false,
+    loadFailed: false,
+    uploading: false,
     isEdit: false,
     articleId: 0,
     type: 'announcement' as 'news' | 'announcement' | 'notice',
     status: 'draft' as 'draft' | 'published' | 'offline',
+    coverUrl: '',
     title: '',
     summary: '',
     content: '',
@@ -34,15 +38,25 @@ Page({
     this.init()
   },
 
+  retryLoad() { void this.init() },
+
   async init() {
-    const user = await ensureLogin().catch(() => session.getUser())
-    if (!user || user.role !== 'super_admin') {
-      wx.showToast({ title: '仅超级管理员可访问', icon: 'none' })
-      setTimeout(() => wx.navigateBack(), 800)
-      return
+    this.setData({ loading: true, loadFailed: false })
+    try {
+      const user = await ensureLogin().catch(() => session.getUser())
+      if (!user || user.role !== 'super_admin') {
+        wx.showToast({ title: '仅超级管理员可访问', icon: 'none' })
+        this.setData({ loadFailed: true })
+        setTimeout(() => wx.navigateBack(), 800)
+        return
+      }
+      await this.loadOrgs()
+      if (this.data.isEdit) await this.loadArticle()
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
     }
-    await this.loadOrgs()
-    if (this.data.isEdit) await this.loadArticle()
   },
 
   async loadOrgs() {
@@ -75,6 +89,7 @@ Page({
     this.setData({
       type: article.type,
       status: article.status,
+      coverUrl: article.cover_url || '',
       title: article.title,
       summary: article.summary || '',
       content: article.content,
@@ -112,7 +127,14 @@ Page({
     this.setData({ scope_ids: values, orgCandidates: candidates })
   },
 
+  imageBusy(e: WechatMiniprogram.CustomEvent<{ value: boolean }>) {
+    this.setData({ uploading: e.detail.value })
+  },
+  imageChanged(e: WechatMiniprogram.CustomEvent<{ value: string }>) {
+    this.setData({ 'coverUrl': e.detail.value })
+  },
   async onSave() {
+    if (this.data.uploading || this.data.saving) return
     const { isEdit, articleId, title, content, summary, type, status, is_pinned, scope_ids } =
       this.data
     if (!title.trim()) {
@@ -125,6 +147,7 @@ Page({
     }
     const payload = {
       type,
+      cover_url: this.data.coverUrl || null,
       title: title.trim(),
       summary: summary.trim() || null,
       content,

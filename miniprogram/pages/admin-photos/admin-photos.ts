@@ -1,9 +1,11 @@
+import { localMinute } from '../../utils/local-time'
 import { adminApprovePhoto, adminListPendingPhotos, adminRejectPhoto } from '../../services/photos'
 import type { PhotoOut } from '../../types/api'
 import { locale, t } from '../../utils/i18n'
 
 Page({
   data: {
+    loadFailed: false,
     lang: locale.get(),
     rows: [] as PhotoOut[],
     loading: true,
@@ -27,10 +29,12 @@ Page({
   },
 
   async load() {
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await adminListPendingPhotos()
-      this.setData({ rows: page.items })
+      this.setData({ rows: page.items.map(row => ({ ...row, createdText: localMinute(row.created_at).replace('T', ' ') })) })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

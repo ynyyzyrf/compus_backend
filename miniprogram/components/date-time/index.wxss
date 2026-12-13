@@ -1,0 +1,7 @@
+.date-time { display:flex; gap:8px; align-items:center; }
+picker { flex:1; min-width:0; }
+picker:first-child { flex:1.35; }
+.value { text-align:center; background:var(--bg); color:var(--ink); font-size:14px; line-height:46px; border-radius:8px; }
+.empty { color:var(--secondary); }
+button { font-family:inherit; background:transparent; color:var(--brand); font-size:13px; line-height:44px; padding:0; width:44px !important; margin:0; }
+button::after { border:0; }

@@ -24,6 +24,7 @@ export function getDashboard(): Promise<DashboardStats> {
 
 // ===== members =====
 export interface AffiliationReviewItem {
+  note?: string | null
   user_id: number
   name: string
   verified_phone: string | null
@@ -36,8 +37,8 @@ export function listAffiliationRequests(): Promise<AffiliationReviewItem[]> {
   return request<AffiliationReviewItem[]>({ url: '/admin/affiliation-requests' })
 }
 
-export function reviewAffiliation(userId: number, action: 'approve' | 'reject'): Promise<{ ok: boolean }> {
-  return request<{ ok: boolean }>({ url: `/admin/affiliation-requests/${userId}/${action}`, method: 'POST' })
+export function reviewAffiliation(userId: number, action: 'approve' | 'reject', requestedAt: string | null, reason: string): Promise<{ ok: boolean }> {
+  return request<{ ok: boolean }>({ url: `/admin/affiliation-requests/${userId}/${action}`, method: 'POST', data: { requested_at: requestedAt, reason } })
 }
 
 export function listMembers(params: {

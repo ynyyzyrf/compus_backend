@@ -24,6 +24,7 @@ function fmtDate(iso: string): string {
 
 Page({
   data: {
+    activityId: 0,
     activity: null as ActivityDetailView | null,
     loading: true,
     sheetOpen: false,
@@ -31,6 +32,7 @@ Page({
     phone: '',
     remark: '',
     scanToken: '',
+    scanned: false,
     submitting: false,
   },
 
@@ -40,12 +42,15 @@ Page({
       this.setData({ loading: false })
       return
     }
+    this.setData({ activityId: id })
     this.load(id)
   },
 
   onShow() {
     if (this.data.activity) this.load(this.data.activity.id)
   },
+
+  retryLoad() { void this.load(this.data.activityId) },
 
   async load(id: number) {
     this.setData({ loading: true })
@@ -72,7 +77,7 @@ Page({
     this.setData({ sheetOpen: true, sheetMode: 'signup', phone: '', remark: '' })
   },
   openCheckinSheet() {
-    this.setData({ sheetOpen: true, sheetMode: 'checkin', scanToken: '' })
+    this.setData({ sheetOpen: true, sheetMode: 'checkin', scanToken: '', scanned: false })
   },
   closeSheet() {
     this.setData({ sheetOpen: false })
@@ -94,7 +99,7 @@ Page({
       const res = await new Promise<WechatMiniprogram.ScanCodeSuccessCallbackResult>(
         (resolve, reject) => wx.scanCode({ success: resolve, fail: reject }),
       )
-      this.setData({ scanToken: res.result })
+      this.setData({ scanToken: res.result, scanned: !!res.result })
     } catch {
       wx.showToast({ title: '扫码取消', icon: 'none' })
     }
@@ -120,10 +125,10 @@ Page({
   },
 
   async onConfirmCheckin() {
-    if (!this.data.activity) return
+    if (!this.data.activity || this.data.submitting) return
     const token = this.data.scanToken.trim()
     if (!token) {
-      wx.showToast({ title: '请扫码或粘贴 token', icon: 'none' })
+      wx.showToast({ title: '请扫码或粘贴签到码', icon: 'none' })
       return
     }
     this.setData({ submitting: true })
@@ -133,6 +138,7 @@ Page({
       wx.showToast({ title: '签到成功', icon: 'success' })
       this.load(this.data.activity.id)
     } catch (e) {
+      this.setData({ scanned: false })
       wx.showToast({ title: (e as Error).message || '签到失败', icon: 'none' })
     } finally {
       this.setData({ submitting: false })

@@ -1,3 +1,5 @@
+@import "./styles/fonts.wxss";
+
 /* ===== TDesign 品牌主題覆蓋（圆螺岭同学录紅金） ===== */
 page {
   /* TDesign 主題變量 */
@@ -22,91 +24,86 @@ page {
   --line: #e9e0d5;
   --bg: #f6f2eb;
   --card: #fffcf8;
+  --secondary: #76665a;
+  --td-font-family: "Noto Sans TC Variable", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --td-text-color-primary: var(--ink);
+  --td-text-color-secondary: var(--secondary);
+  --td-bg-color-container: var(--card);
+  --td-border-level-1-color: var(--line);
+  --td-input-bg-color: var(--card);
+  --td-input-placeholder-text-color: var(--secondary);
+  --td-input-border-color: transparent;
+  --td-textarea-background-color: var(--bg);
   --shadow: none;
 
   background: var(--bg);
   color: var(--ink);
-  font-size: 28rpx;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
-    sans-serif;
+  font-size: 15px;
+  font-family: "Noto Sans TC Variable", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
 }
 
-view,
-text,
-button {
-  box-sizing: border-box;
-}
+button, input, textarea, picker, .t-input, .t-textarea, .t-button { font-family: inherit; }
+view, text, button, input, textarea, picker, scroll-view { box-sizing: border-box; }
 
 .page-pad {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 100vh;
-  padding: 28rpx 24rpx 144rpx;
-  padding-bottom: calc(144rpx + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
   background: var(--bg);
 }
-
+.tab-page { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 .card {
   background: var(--card);
-  border-radius: 24rpx;
-  padding: 28rpx;
-  margin-bottom: 24rpx;
-  border: 1rpx solid rgba(239, 228, 220, 0.95);
-  box-shadow: var(--shadow);
+  border: 1rpx solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
 }
-
 .section-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 34rpx 4rpx 20rpx;
+  margin: 20px 0 10px;
 }
-.section-title .t {
-  font-size: 32rpx;
-  font-weight: 800;
-  letter-spacing: 0;
-}
-.section-title .more {
-  font-size: 24rpx;
-  color: var(--muted);
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.page-title {
-  display: block;
-  font-size: 42rpx;
-  font-weight: 800;
-  letter-spacing: 0;
-  margin-bottom: 20rpx;
-}
+.section-title .t { font-size: 17px; font-weight: 600; }
+.section-title .more { font-size: 13px; color: var(--secondary); }
+.muted { color: var(--secondary); }
+.page-title { display: block; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
 
 .pill-tabs {
   display: flex;
-  gap: 18rpx;
-  margin: 20rpx 0 24rpx;
-  overflow: hidden;
+  align-items: stretch;
+  border-bottom: 1rpx solid var(--line);
+  margin-bottom: 16px;
 }
-
 .pill-tab {
-  min-width: 108rpx;
-  height: 58rpx;
-  padding: 0 24rpx;
-  border-radius: 18rpx;
-  color: var(--muted);
-  background: rgba(255, 255, 255, 0.72);
+  flex: 1;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--secondary);
+  border-bottom: 2px solid transparent;
+}
+.pill-tab.on { color: var(--brand); font-weight: 600; border-color: currentColor; }
+
+.primary-action, .plain-action {
+  max-width: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 25rpx;
+  width: 100% !important;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 16px;
   font-weight: 600;
-}
-
-.pill-tab.on {
+  background: var(--brand);
   color: #fff;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  box-shadow: 0 10rpx 24rpx rgba(185, 39, 34, 0.24);
 }
+.primary-action::after, .plain-action::after { border: none; }
+.primary-action[disabled] { color: #fff; background: #aa9186; }
+.plain-action { background: transparent; font-size: 14px; font-weight: 500; color: var(--brand); }

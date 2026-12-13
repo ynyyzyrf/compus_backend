@@ -40,6 +40,7 @@
     "pages/profile-setup/profile-setup",
     "pages/profile-edit/profile-edit"
   ],
+  "usingComponents": { "campus-image": "/components/campus-image/index" },
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "圆螺岭同学录",

@@ -9,16 +9,16 @@
 .home-shortcut-heading { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .home-shortcut-icon { flex: none; color: var(--brand); }
 .home-shortcut-heading .home-chevron { margin-left: auto; }
-.home-shortcut-description { margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.home-chevron { flex: none; color: var(--muted); }
+.home-shortcut-description { margin-top: 7px; color: var(--secondary); font-size: 12px; line-height: 1.5; }
+.home-chevron { flex: none; color: var(--secondary); }
 .home-pinned { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 20px; padding: 11px 12px; border-radius: 10px; background: #f0e6d8; }
 .home-notice-icon { flex: none; color: var(--brand); }
-.home-pin-label { flex: none; color: var(--brand); font-size: 11px; font-weight: 500; }
+.home-pin-label { flex: none; color: var(--brand); font-size: 12px; font-weight: 500; }
 .home-pin-title { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 400; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .home-section { margin-top: 24px; }
 .home-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .home-section-title { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.5; }
-.home-more { display: flex; align-items: center; gap: 2px; min-height: 44px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.home-more { display: flex; align-items: center; gap: 2px; min-height: 44px; color: var(--secondary); font-size: 12px; white-space: nowrap; }
 .home-activities { padding: 2px 14px 2px; border-radius: 12px; background: var(--card); }
 .home-row { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 13px 0; }
 .home-list .home-row + .home-row { border-top: 1px solid var(--line); }
@@ -28,22 +28,22 @@
 .home-row-body { flex: 1; min-width: 0; }
 .home-row-title { display: -webkit-box; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .home-activity-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; margin-top: 7px; }
-.home-meta-line { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.home-meta-line { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--secondary); font-size: 12px; line-height: 1.5; }
 .home-meta-line t-icon { flex: none; }
 .home-meta-line text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .home-location { margin-top: 5px; font-size: 12px; }
-.home-status { flex: none; max-width: 100%; padding: 2px 6px; border-radius: 4px; background: #f1ebe3; color: #887463; font-size: 11px; font-weight: 400; line-height: 1.5; white-space: nowrap; }
+.home-status { flex: none; max-width: 100%; padding: 2px 6px; border-radius: 4px; background: #f1ebe3; color: #887463; font-size: 12px; font-weight: 400; line-height: 1.5; white-space: nowrap; }
 .home-status-active { background: #f3e4db; color: var(--brand); }
 .home-announcements .home-list { padding: 0 14px; border-radius: 12px; background: var(--card); }
 .home-article-heading { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
 .home-document-icon { flex: none; margin-top: 2px; color: var(--brand); }
 .home-article-heading .home-row-title { flex: 1; min-width: 0; font-weight: 400; }
-.home-meta { overflow: hidden; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
-.home-article-date { margin-left: 22px; font-size: 11px; }
+.home-meta { overflow: hidden; margin-top: 6px; color: var(--secondary); font-size: 12px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.home-article-date { margin-left: 22px; font-size: 12px; }
 .home-article-with-cover .home-thumb { width: 88px; height: 66px; }
 .home-article-with-cover .home-row-body { display: flex; align-self: stretch; flex-direction: column; justify-content: space-between; padding: 2px 0; }
 .home-inline-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-top: 24px; padding: 10px 12px; border-radius: 10px; background: var(--card); color: var(--brand); font-size: 13px; line-height: 1.5; }
-.home-empty { color: var(--muted); }
+.home-empty { color: var(--secondary); }
 .home-empty { padding: 28px 12px; text-align: center; font-size: 13px; line-height: 1.6; }
 @media (max-width: 340px) {
   .home-shortcut { padding-right: 10px; padding-left: 10px; }

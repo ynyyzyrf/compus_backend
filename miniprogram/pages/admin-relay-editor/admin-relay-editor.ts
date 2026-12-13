@@ -1,3 +1,4 @@
+import { localMinute, minuteIso } from '../../utils/local-time'
 import { adminCreateRelay, adminUpdateRelay, getRelay } from '../../services/relays'
 import type { RelayFieldPayload, RelayFieldType } from '../../types/api'
 import { locale, t } from '../../utils/i18n'
@@ -11,15 +12,10 @@ function defaultFields(): FieldForm[] {
   ]
 }
 
-function normalizeDeadline(value: string): string | null {
-  const text = value.trim()
-  if (!text) return null
-  if (text.includes('T')) return text
-  return text.length === 10 ? `${text}T23:59:59+08:00` : text.replace(' ', 'T') + '+08:00'
-}
-
 Page({
   data: {
+    loading: false,
+    loadFailed: false,
     lang: locale.get(),
     id: 0,
     title: '',
@@ -48,21 +44,30 @@ Page({
     }
   },
 
+  retryLoad() { void this.load(this.data.id) },
+
   async load(id: number) {
-    const relay = await getRelay(id)
-    this.setData({
-      title: relay.title,
-      description: relay.description || '',
-      deadline: relay.deadline ? relay.deadline.slice(0, 16).replace('T', ' ') : '',
-      status: relay.status,
-      fields: relay.fields.map((field, index) => ({
-        label: field.label,
-        field_type: field.field_type,
-        required: field.required,
-        sort_order: field.sort_order || index + 1,
-        optionsText: (field.options || []).join('\n'),
-      })),
-    })
+    this.setData({ loading: true, loadFailed: false })
+    try {
+      const relay = await getRelay(id)
+      this.setData({
+        title: relay.title,
+        description: relay.description || '',
+        deadline: localMinute(relay.deadline),
+        status: relay.status,
+        fields: relay.fields.map((field, index) => ({
+          label: field.label,
+          field_type: field.field_type,
+          required: field.required,
+          sort_order: field.sort_order || index + 1,
+          optionsText: (field.options || []).join('\n'),
+        })),
+      })
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
+    }
   },
 
   onTitle(e: WechatMiniprogram.CustomEvent<{ value: string }>) { this.setData({ title: e.detail.value }) },
@@ -105,6 +110,11 @@ Page({
       wx.showToast({ title: t('relays.validation.title'), icon: 'none' })
       return null
     }
+    const deadline = minuteIso(this.data.deadline) || null
+    if (this.data.deadline && !deadline) {
+      wx.showToast({ title: '请选完整的截止日期和时间', icon: 'none' })
+      return null
+    }
     const fields = this.data.fields
       .map((field, index) => ({
         label: field.label.trim(),
@@ -121,13 +131,14 @@ Page({
     return {
       title,
       description: this.data.description.trim() || null,
-      deadline: normalizeDeadline(this.data.deadline),
+      deadline,
       status: this.data.status,
       fields,
     }
   },
 
   async onSave() {
+    if (this.data.saving) return
     const payload = this.buildPayload()
     if (!payload) return
     this.setData({ saving: true })

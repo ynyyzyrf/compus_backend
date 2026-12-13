@@ -15,7 +15,7 @@ function isLocalSimulator() {
 export const ENV: AppEnv = isLocalSimulator() ? 'development' : 'production'
 
 const BASE_URLS: Record<AppEnv, string> = {
-  development: 'http://127.0.0.1:18000/api/v1',
+  development: 'http://127.0.0.1:18100/api/v1',
   production: 'https://compus.zeabur.app/api/v1',
 }
 

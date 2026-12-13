@@ -24,7 +24,7 @@
 .directory-banner {
   margin-bottom: 18rpx;
   padding: 24rpx 24rpx 12rpx;
-  border-radius: 24rpx;
+  border-radius: 12px;
   background: var(--brand-2);
   color: var(--card);
 }
@@ -44,7 +44,7 @@
 .banner-title {
   margin-top: 4rpx;
   font-size: 36rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 .banner-icon {
   flex: none;
@@ -68,7 +68,7 @@
 }
 .directory-category.current {
   color: var(--card);
-  font-weight: 700;
+  font-weight: 600;
 }
 .category-indicator {
   position: absolute;
@@ -107,7 +107,7 @@
   font-size: 26rpx;
 }
 .search-placeholder {
-  color: var(--muted);
+  color: var(--secondary);
 }
 .search-button,
 .search-clear {
@@ -124,7 +124,7 @@
 }
 .search-clear {
   width: 52rpx;
-  color: var(--muted);
+  color: var(--secondary);
 }
 .search-submit {
   display: inline-block;
@@ -140,13 +140,13 @@
 }
 .list-title {
   font-size: 30rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 .list-count {
   flex: none;
   margin-left: 16rpx;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: 24rpx;
 }
 .member {
@@ -186,7 +186,7 @@
 }
 .org {
   margin-top: 6rpx;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: 24rpx;
 }
 .member-action {

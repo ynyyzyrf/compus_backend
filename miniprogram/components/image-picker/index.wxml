@@ -1,0 +1,7 @@
+<view class="picker">
+  <view class="choose" aria-role="button" bindtap="choose">
+    <campus-image wx:if="{{src || kind === 'avatar'}}" class="{{kind === 'avatar' ? 'portrait' : 'cover'}}" src="{{src || '/assets/default-avatar.png'}}" />
+    <text>{{busy ? '上传中…' : kind === 'avatar' ? '更换头像' : src ? '更换封面' : '选择封面'}}</text>
+  </view>
+  <view wx:if="{{src && !busy}}" class="clear" aria-role="button" bindtap="clear">{{kind === 'avatar' ? '恢复默认' : '移除'}}</view>
+</view>

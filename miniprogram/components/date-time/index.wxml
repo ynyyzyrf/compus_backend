@@ -1,0 +1,9 @@
+<view class="date-time">
+  <picker mode="date" value="{{day}}" start="1900-01-01" end="2100-12-31" data-part="day" bindchange="pick">
+    <view class="value {{day ? '' : 'empty'}}">{{day || '选择日期'}}</view>
+  </picker>
+  <picker wx:if="{{!dateOnly}}" mode="time" value="{{time}}" data-part="time" bindchange="pick">
+    <view class="value {{time ? '' : 'empty'}}">{{time || '选择时间'}}</view>
+  </picker>
+  <button wx:if="{{optional && value}}" bindtap="clear">清除</button>
+</view>

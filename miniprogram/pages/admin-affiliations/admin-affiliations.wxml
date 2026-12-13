@@ -7,6 +7,7 @@
       <view class="name">{{item.name}}</view>
       <view wx:if="{{item.verified_phone}}" class="muted">{{item.verified_phone}}</view>
       <view class="path">{{item.org_path}}</view>
+      <view wx:if="{{item.note}}" class="muted path">申请说明：{{item.note}}</view>
       <view class="actions">
         <button data-id="{{item.user_id}}" bindtap="reject" disabled="{{busyId !== 0}}">退回</button>
         <button class="approve" data-id="{{item.user_id}}" bindtap="approve" disabled="{{busyId !== 0}}">通过</button>

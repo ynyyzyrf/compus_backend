@@ -13,6 +13,7 @@ from app.models.user import User
 from app.services import directory_service, wechat_moderation
 from app.services.directory_permission import get_primary_class_id
 from app.services.org_tree import load_org_tree
+from app.services.notices import enqueue
 
 router = APIRouter(prefix="/connections", tags=["connections"])
 
@@ -197,6 +198,7 @@ def send_request(peer_id: int, payload: RequestMessage, user: CurrentUser, db: D
     row.message = payload.message
     row.requested_at = now
     row.read_at = row.responded_at = None
+    enqueue(db, peer_id, "request", "收到新的好友申请")
     db.commit()
     return {"status": "pending"}
 
@@ -288,6 +290,7 @@ def send_message(peer_id: int, payload: FriendMessageInput, user: CurrentUser, d
     low, high = sorted((user.id, peer_id))
     message = AlumniMessage(user_low_id=low, user_high_id=high, sender_id=user.id, **payload.model_dump())
     db.add(message)
+    enqueue(db, peer_id, "message", "收到新的好友留言")
     db.commit()
     db.refresh(message)
     return message

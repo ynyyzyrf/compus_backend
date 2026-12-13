@@ -177,6 +177,7 @@ test('mine shows its relay dot only for active relays and skips relay requests f
     '../../services/profile': { getMyProfile: async () => user },
     '../../services/connections': { connectionSummary: async () => null },
     '../../services/relays': relays,
+    '../../services/affiliation': { getMyAffiliation: async () => ({ class_id: 4, org_path: '1班' }) },
     '../../utils/i18n': { locale: { get: () => 'zh-CN' }, t: key => key },
     '../../utils/session': { session: { isGuest: () => isGuest, getToken: () => isGuest ? '' : 'token', setUser() {} } },
   }, { setNavigationBarTitle() {} })
@@ -398,4 +399,264 @@ test('retries a friend message with the same client id and clears the draft afte
   assert.deepEqual(calls[0], calls[1])
   assert.equal(page.data.draft, '')
   assert.equal(page.data.messages.length, 1)
+})
+
+test('class invitation goes through login and selects only a valid class without submitting', async () => {
+  const invite = load('miniprogram/utils/invitation.ts').classInvitation(5, '软件工程2班')
+  assert.equal(invite.path, '/pages/login/login?invite=5')
+  const routes = []
+  let status = {}
+  const modules = {
+    '../../config/env': { IS_DEV: false },
+    '../../utils/i18n': { locale: { get: () => 'zh-CN' } },
+    '../../utils/academic': academics,
+    '../../services/auth': { ensureLogin: async () => ({ id: 9, name: '未命名校友' }) },
+    '../../utils/session': { session: { getUser: () => ({ id: 9 }), isGuest: () => false } },
+    '../../services/affiliation': { getMyAffiliation: async () => status, getAffiliationOptions: async () => nodes },
+  }
+  const wx = {
+    redirectTo: o => routes.push(o.url), switchTab: o => routes.push(o.url),
+    showToast() {}, setNavigationBarTitle() {}, pageScrollTo() {},
+  }
+  const login = loadPage('login', modules, wx)
+  login.onLoad({ invite: '5' })
+  await login.routeAfterLogin()
+  assert.equal(routes.pop(), '/pages/org-select/org-select?invite=5')
+  const page = loadPage('org-select', modules, wx)
+  page.onLoad({ invite: '5' })
+  await page.load()
+  assert.equal(page.data.chosen.id, 5)
+  assert.equal(page.data.step, 'confirm')
+  page.reselect()
+  await page.load()
+  assert.equal(page.data.step, 'select')
+  page.onLoad({ invite: '999' })
+  await page.load()
+  assert.equal(page.data.chosen, null)
+  assert.equal(page.data.step, 'select')
+  status = { pending_class_id: 3 }
+  await login.routeAfterLogin()
+  assert.equal(routes.pop(), '/pages/org-select/org-select')
+  status = { class_id: 4 }
+  await login.routeAfterLogin()
+  assert.equal(routes.pop(), '/pages/home/home')
+})
+
+test('album posts actual media and cancellation is silent', async () => {
+  let file = ''
+  const events = []
+  const page = loadPage('activity-album', {
+    '../../utils/i18n': { locale: { get: () => 'zh-CN' } },
+    '../../services/photos': { listActivityPhotos: async () => [] },
+    '../../services/images': {
+      chooseImage: async () => file,
+      uploadImage: async (path, file) => { events.push([path, file]); return { status: 'pending' } },
+    },
+  }, { showToast: o => events.push(o.title) })
+  page.setData({ activityId: 6 })
+  await page.onUpload()
+  assert.equal(events.length, 0)
+  file = 'wxfile://tmp/a.jpg'
+  await page.onUpload()
+  assert.deepEqual(events, [['/activities/6/photos/upload', file], '已提交审核'])
+  assert.equal(page.data.uploading, false)
+})
+
+test('only authenticated database images use the download token and racing accounts cannot share results', async () => {
+  let token = 'one'
+  const calls = []
+  const service = load('miniprogram/services/images.ts', {
+    '../config/env': { BASE_URL: 'https://example.com/api/v1' },
+    '../utils/session': { session: { getToken: () => token } },
+  }, { wx: { downloadFile: opts => calls.push(opts) } })
+  const external = 'https://example.org/cover.jpg'
+  assert.equal(await service.resolveImage(external), external)
+  const path = '/images/4232e6bd-a215-4496-8ed5-827284ad68cf'
+  const first = service.resolveImage(path)
+  assert.equal(service.resolveImage(path), first)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].header.Authorization, 'Bearer one')
+  token = 'two'
+  const second = service.resolveImage(path)
+  calls[0].success({ statusCode: 200, tempFilePath: 'one.jpg' })
+  await assert.rejects(first)
+  calls[1].success({ statusCode: 200, tempFilePath: 'two.jpg' })
+  assert.equal(await second, 'two.jpg')
+})
+
+test('tab bar shows incoming requests or messages and clears after reading', async () => {
+  let definition
+  let summary = { unread: 0, unread_messages: 2 }
+  const updates = []
+  load('miniprogram/custom-tab-bar/index.ts', {
+    '../services/connections': { connectionSummary: async () => summary },
+    '../utils/session': { session: { isGuest: () => false, getToken: () => 'session' } },
+    '../utils/i18n': { t: key => key },
+  }, { Component: obj => { definition = obj }, getCurrentPages: () => [] })
+  const tab = { ...definition.methods, setData: data => updates.push(data.hasUnread) }
+  await tab.refreshBadge()
+  summary = { unread: 1, unread_messages: 0 }
+  await tab.refreshBadge()
+  summary = { unread: 0, unread_messages: 0 }
+  await tab.refreshBadge()
+  assert.deepEqual(updates, [true, true, false])
+})
+test('reminders never prompt on load and only persist an explicit opt-in', async () => {
+  let def
+  let choice = 'reject'
+  const prompts = []
+  const writes = []
+  const wx = { showToast() {}, requestSubscribeMessage: async opts => {
+    prompts.push(opts.tmplIds[0])
+    return { approved: choice }
+  } }
+  load('miniprogram/components/reminders/index.ts', {
+    '../../utils/session': { session: { getUser: () => ({ id: 17 }) } },
+    '../../services/request': { request: async opts => {
+      if (opts.method === 'PUT') { writes.push(opts.data.accepted); return }
+      return [{ kind: 'request', template_id: 'approved', active: false }, { kind: 'review', template_id: 'review' }]
+    } },
+  }, { Component: d => { def = d }, wx })
+  const panel = { ...def.methods, data: { ...def.data, review: false }, setData(patch) { Object.assign(this.data, patch) } }
+  const tap = { currentTarget: { dataset: { kind: 'request' } } }
+  await panel.load()
+  assert.equal(panel.data.items.length, 1)
+  assert.equal(prompts.length, 0)
+  await panel.toggle(tap)
+  assert.equal(writes.length, 0)
+  choice = 'accept'
+  await panel.toggle(tap)
+  await panel.toggle(tap)
+  assert.deepEqual(writes, [true, false])
+  assert.deepEqual(prompts, ['approved', 'approved'])
+})
+
+const localTime = load('miniprogram/utils/local-time.ts')
+
+test('date and time selection round trips local minutes and rejects incomplete values', () => {
+  const iso = '2026-12-13T15:02:00.000Z'
+  assert.equal(localTime.minuteIso(localTime.localMinute(iso)), iso)
+  for (const value of ['', '2026-01-03T', 'T11:23', '2026-02-29T08:30', '2026-04-20T25:00']) {
+    assert.equal(localTime.minuteIso(value), '')
+  }
+  let component
+  load('miniprogram/components/date-time/index.ts', {}, { Component: c => { component = c } })
+  const instance = {
+    data: { day: '', time: '', dateOnly: false },
+    setData(data) { Object.assign(this.data, data) },
+    triggerEvent(event, detail) {
+      assert.equal(event, 'change')
+      this.value = detail.value
+      component.observers.value.call(this, detail.value)
+    },
+  }
+  const pick = (part, value) => component.methods.pick.call(instance, { currentTarget: { dataset: { part } }, detail: { value } })
+  pick('time', '12:34')
+  pick('day', '2026-12-13')
+  assert.equal(instance.value, '2026-12-13T12:34')
+  component.methods.clear.call(instance)
+  assert.equal(instance.value, '')
+  instance.data.dateOnly = true
+  pick('day', '2001-02-03')
+  assert.equal(instance.value, '2001-02-03')
+})
+
+test('activity editor blocks inverted or incomplete times before publishing', async () => {
+  const messages = []
+  const page = loadPage('admin-activity-editor', {
+    '../../utils/local-time': localTime,
+    '../../services/activities': { adminCreateActivity: assert.fail },
+  }, { showToast: opt => messages.push(opt.title) })
+  Object.assign(page.data.form, {
+    title: '校友日', location: '图书馆', start_at: '2026-12-13T10:00', end_at: '2026-12-13T09:00',
+    signup_start_at: '2026-12-11T08:00', signup_end_at: '2026-12-12T11:00',
+  })
+  await page.onSave()
+  page.data.form.end_at = '2026-12-13T'
+  await page.onSave()
+  page.data.form.end_at = '2026-12-13T15:00'
+  page.data.form.signup_end_at = '2026-12-14T08:00'
+  await page.onSave()
+  assert.deepEqual(messages, ['结束时间需晚于开始时间', '请填写完整时间', '报名截止不能晚于活动结束'])
+})
+
+test('poster uses activity cover, exports full width and only advertises a real code', async () => {
+  for (const code of ['', 'wxfile://code']) {
+    const images = [], lines = []
+    const ctx = {
+      setFillStyle() {}, fillRect() {}, setFontSize() {}, measureText: text => ({ width: text.length * 18 }),
+      drawImage: path => images.push(path), fillText: text => lines.push(text), draw: (_, done) => done(),
+    }
+    const page = loadPage('activity-poster', {
+      '../../utils/local-time': localTime,
+      '../../services/images': { downloadPosterCode: async () => code, resolveImage: async () => 'wxfile://cover' },
+      '../../services/activities': { getActivity: async id => ({
+        id, cover_url: '/images/cover', title: '校友返校日'.repeat(10), location: '图书馆', status: 'signing',
+      }) },
+    }, {
+      getImageInfo: async ({ src }) => ({ path: src, width: 600, height: 400 }),
+      createCanvasContext: () => ctx,
+      canvasToTempFilePath: async opts => { assert.equal(opts.destWidth, 750); return { tempFilePath: 'wxfile://poster' } },
+    })
+    page.setData({ id: 37 })
+    await page.load()
+    assert.equal(page.data.posterPath, 'wxfile://poster')
+    assert.equal(page.onShareAppMessage().path, '/pages/login/login?activity=37')
+    assert.deepEqual(images, code ? ['wxfile://cover', code] : ['wxfile://cover'])
+    assert.equal(lines.includes('微信扫码查看活动'), !!code)
+    assert.ok(lines.some(line => line.endsWith('…')))
+  }
+})
+
+test('poster links and scanned scenes reach the shared activity after login', async () => {
+  for (const options of [{ scene: 'a37' }, { activity: '37' }]) {
+    const urls = []
+    const page = loadPage('login', {
+      '../../config/env': { IS_DEV: true },
+      '../../utils/session': { session: { getUser: () => ({ id: 1 }) } },
+      '../../utils/i18n': { locale: { get: () => 'zh-CN' } },
+    }, { redirectTo: opts => urls.push(opts.url) })
+    page.onLoad(options)
+    await page.routeAfterLogin()
+    assert.deepEqual(urls, ['/pages/activity-detail/activity-detail?id=37'])
+  }
+})
+
+test('check-in QR fallback never leaves a stale credential after a failed refresh', async () => {
+  let failed = false
+  const page = loadPage('admin-activity-checkin', {
+    '../../services/activities': { adminIssueCheckinCode: async () => {
+      if (failed) throw Error('offline')
+      return { token: 'test', qr_data_url: 'data:image/png;base64,test', expires_at: '2026-12-13T08:00Z' }
+    } },
+  }, { showToast() {} })
+  page.onLoad({ id: '42' })
+  await page.refresh()
+  assert.ok(page.data.qr)
+  page.onImageError()
+  assert.equal(page.data.qr, '')
+  assert.equal(page.data.token, 'test')
+  failed = true
+  await page.refresh()
+  assert.equal(page.data.token, '')
+  assert.equal(page.data.qr, '')
+})
+
+test('assistant chat accommodates both keyboard overlay and resized window', () => {
+  let height = 740
+  const page = loadPage('admin-ai', {
+    '../../utils/i18n': { locale: { get: () => 'zh-CN' }, t: key => key },
+  }, { setNavigationBarTitle() {}, getWindowInfo: () => ({ windowHeight: height }), nextTick: fn => fn() })
+  page.onShow()
+  page.onFocus()
+  page.onKeyboard({ detail: { height: 300 } })
+  assert.equal(page.data.viewportHeight, 440)
+  height = 440
+  page.onResize({ size: { windowHeight: height } })
+  page.onKeyboard({ detail: { height: 300 } })
+  assert.equal(page.data.viewportHeight, 440)
+  page.onBlur()
+  height = 740
+  page.onKeyboard({ detail: { height: 0 } })
+  assert.equal(page.data.viewportHeight, 740)
 })

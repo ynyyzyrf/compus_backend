@@ -2,7 +2,11 @@ import { listMembers, updateMember } from '../../services/admin'
 import type { MemberAdminOut } from '../../types/api'
 
 Page({
+  toggleChamber() { this.setData({ showChamber: !this.data.showChamber }) },
   data: {
+    loading: false,
+    loadFailed: false,
+    showChamber: false,
     memberId: 0,
     m: null as Partial<MemberAdminOut> | null,
     saving: false,
@@ -16,12 +20,20 @@ Page({
     }
   },
 
+  retryLoad() { void this.load(this.data.memberId) },
+
   async load(id: number) {
-    const page = await listMembers({ page: 1, page_size: 100 })
-    const m = page.items.find((x) => x.id === id)
-    if (m) {
+    this.setData({ loading: true, loadFailed: false })
+    try {
+      const page = await listMembers({ page: 1, page_size: 100 })
+      const m = page.items.find((x) => x.id === id)
+      if (!m) throw new Error('未找到成员')
       this.setData({ m })
       wx.setNavigationBarTitle({ title: `编辑 ${m.name}` })
+    } catch {
+      this.setData({ loadFailed: true })
+    } finally {
+      this.setData({ loading: false })
     }
   },
 
@@ -53,7 +65,7 @@ Page({
   },
 
   async onSave() {
-    if (!this.data.m) return
+    if (!this.data.m || this.data.saving) return
     const m = this.data.m
     this.setData({ saving: true })
     try {

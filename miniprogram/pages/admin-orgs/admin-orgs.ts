@@ -7,7 +7,7 @@ const LABELS: Record<OrgType, string> = {
 const CHILD: Partial<Record<OrgType, OrgType>> = {
   school: 'college', college: 'department', department: 'major', major: 'class',
 }
-type Node = OrgNodeAdminOut & { typeLabel: string; depth: number }
+type Node = OrgNodeAdminOut & { typeLabel: string; depth: number; showYear: boolean }
 type Form = { id: number; name: string; type: OrgType; parent_id: number | null; year: string }
 
 function orderTree(nodes: OrgNodeAdminOut[]): Node[] {
@@ -16,7 +16,7 @@ function orderTree(nodes: OrgNodeAdminOut[]): Node[] {
   function visit(node: OrgNodeAdminOut, depth: number) {
     if (visited.has(node.id)) return
     visited.add(node.id)
-    result.push({ ...node, typeLabel: LABELS[node.type], depth: Math.min(4, depth) })
+    result.push({ ...node, showYear: !!node.entry_year && !node.name.includes(String(node.entry_year)), typeLabel: LABELS[node.type], depth: Math.min(4, depth) })
     nodes.filter(child => child.parent_id === node.id).forEach(child => visit(child, depth + 1))
   }
   nodes.filter(node => node.parent_id === null).forEach(node => visit(node, 0))
@@ -28,6 +28,7 @@ Page({
   data: {
     items: [] as Node[],
     loading: true,
+    loadFailed: false,
     saving: false,
     sheet: false,
     sheetMode: 'create' as 'create' | 'edit',
@@ -38,9 +39,9 @@ Page({
   },
   onShow() { this.fetch() },
   async fetch() {
-    this.setData({ loading: true })
+    this.setData({ loading: true, loadFailed: false })
     try { this.setData({ items: orderTree(await listOrganizations()) }) }
-    catch (error) { wx.showToast({ title: (error as Error).message || '载入失败', icon: 'none' }) }
+    catch { this.setData({ loadFailed: true }) }
     finally { this.setData({ loading: false }) }
   },
   manageClassAdmins(e: WechatMiniprogram.BaseEvent) {
@@ -105,8 +106,18 @@ Page({
       wx.showModal({ title: '保存失败', content: (error as Error).message || '请稍后重试', showCancel: false })
     } finally { this.setData({ saving: false }) }
   },
-  onDelete(e: WechatMiniprogram.BaseEvent) {
+  onMore(e: WechatMiniprogram.BaseEvent) {
     const node = this.data.items.find(row => row.id === Number(e.currentTarget.dataset.id))
+    if (!node) return
+    wx.showActionSheet({
+      itemList: [node.member_count > 0 ? '停用班级' : '删除组织'],
+      itemColor: '#ad352f',
+      success: () => this.onDelete(node.id),
+    })
+  },
+
+  onDelete(id: number) {
+    const node = this.data.items.find(row => row.id === id)
     if (!node) return
     wx.showModal({
       title: '删除或停用',

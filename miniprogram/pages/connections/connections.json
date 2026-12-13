@@ -1,3 +1,4 @@
 {
+  "usingComponents": { "reminder-options": "/components/reminders/index" },
   "navigationBarTitleText": "好友与申请"
 }

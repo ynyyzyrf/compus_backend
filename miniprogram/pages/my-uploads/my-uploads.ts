@@ -1,3 +1,4 @@
+import { localMinute } from '../../utils/local-time'
 import { listMyPhotos } from '../../services/photos'
 import type { PhotoOut } from '../../types/api'
 import { locale, t } from '../../utils/i18n'
@@ -12,6 +13,7 @@ function statusText(status: string): string {
 
 Page({
   data: {
+    loadFailed: false,
     lang: locale.get(),
     rows: [] as UploadView[],
     loading: true,
@@ -30,12 +32,14 @@ Page({
   },
 
   async load() {
-    this.setData({ loading: true })
+    this.setData({ loadFailed: false, loading: true })
     try {
       const page = await listMyPhotos()
       this.setData({
-        rows: page.items.map((row) => ({ ...row, statusText: statusText(row.status) })),
+        rows: page.items.map((row) => ({ ...row, createdText: localMinute(row.created_at).replace('T', ' '), statusText: statusText(row.status) })),
       })
+    } catch {
+      this.setData({ loadFailed: true })
     } finally {
       this.setData({ loading: false })
     }

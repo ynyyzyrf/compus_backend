@@ -1,0 +1,11 @@
+.list, .review-list { background: var(--card); padding: 0 14px; border-radius: 12px; }
+.upload-card, .review-card { display: flex; align-items: center; gap: 12px; padding: 14px 0; flex-wrap: wrap; }
+.upload-card + .upload-card, .review-card + .review-card { border-top: 1rpx solid var(--line); }
+.photo, .thumb { flex: none; width: 72px; height: 72px; border-radius: 9px; background: var(--brand-soft); }
+.meta, .info { flex: 1; min-width: 116px; overflow-wrap: anywhere; }
+.name { font-size: 15px; font-weight: 600; }
+.muted { font-size: 12px; margin-top: 4px; }
+.status { font-size: 13px; color: var(--secondary); }
+.status.approved { color: #337358; }
+.status.rejected { color: var(--brand); }
+.ops { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 10px; }

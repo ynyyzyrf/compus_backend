@@ -6,8 +6,6 @@ import { locale, t } from '../../utils/i18n'
 type ActivityTabKey = 'all' | 'signup' | 'soon' | 'ended'
 
 type ActivityCard = ActivityListItem & {
-  month: string
-  day: string
   timeText: string
   countText: string
   remainingText: string
@@ -57,11 +55,8 @@ function statusClass(status: ActivityStatus): string {
 }
 
 function toCard(item: ActivityListItem): ActivityCard {
-  const start = fmtDate(item.start_at)
   return {
     ...item,
-    month: start ? `${start.getMonth() + 1}月` : '',
-    day: start ? String(start.getDate()).padStart(2, '0') : '',
     timeText: `${fmtDateTime(item.start_at)} - ${fmtDateTime(item.end_at).slice(-5)}`,
     countText: t('activities.count.signup', { count: item.signup_count }),
     remainingText: item.capacity ? t('activities.count.remaining', { count: Math.max(item.capacity - item.signup_count, 0) }) : '',
@@ -75,6 +70,7 @@ Page({
     lang: locale.get(),
     current: 'all' as ActivityTabKey,
     tabs: buildTabs(),
+    loadFailed: false,
     activities: [] as ActivityCard[],
     loading: false,
   },
@@ -102,15 +98,18 @@ Page({
   },
 
   async fetch() {
-    this.setData({ loading: true })
+    const current = this.data.current
+    this.setData({ loading: true, loadFailed: false })
     try {
-      const status = TAB_STATUS[this.data.current]
+      const status = TAB_STATUS[current]
       const items = await listActivities({ status, page_size: 50 })
-      this.setData({ activities: items.map(toCard) })
+      if (current === this.data.current) this.setData({ activities: items.map(toCard) })
     } catch (e) {
+      if (current !== this.data.current) return
+      this.setData({ loadFailed: true })
       wx.showToast({ title: (e as Error).message || t('activities.load_failed'), icon: 'none' })
     } finally {
-      this.setData({ loading: false })
+      if (current === this.data.current) this.setData({ loading: false })
     }
   },
 

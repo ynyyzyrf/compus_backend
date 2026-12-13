@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query, status
 
+from app.services.images import validate_reference
 from app.core.deps import DbSession, SuperAdmin
 from app.schemas.article import (
     ArticleAdminOut,
@@ -50,6 +51,7 @@ def list_articles(
 
 @router.post("", response_model=ArticleAdminOut, status_code=status.HTTP_201_CREATED)
 def create_article(payload: ArticleCreate, admin: SuperAdmin, db: DbSession) -> ArticleAdminOut:
+    validate_reference(db, payload.cover_url, "article")
     article = article_service.create_article(db, payload, admin)
     return _serialize(article, payload.scope_ids)
 
@@ -66,6 +68,7 @@ def get_article(article_id: int, _: SuperAdmin, db: DbSession) -> ArticleAdminOu
 def update_article(
     article_id: int, payload: ArticleUpdate, _: SuperAdmin, db: DbSession
 ) -> ArticleAdminOut:
+    validate_reference(db, payload.cover_url, "article")
     article = article_service.update_article(db, article_id, payload)
     if article is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文章不存在")

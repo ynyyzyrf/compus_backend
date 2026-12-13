@@ -1,6 +1,7 @@
 <view class="page-pad">
+  <reminder-options />
   <view class="tabs">
-    <view class="{{tab === 'requests' ? 'selected' : ''}}" data-tab="requests" bindtap="changeTab">好友申请</view>
+    <view class="{{tab === 'requests' ? 'selected' : ''}}" data-tab="requests" bindtap="changeTab">好友申请{{unreadRequests ? ' (' + unreadRequests + ')' : ''}}</view>
     <view class="{{tab === 'friends' ? 'selected' : ''}}" data-tab="friends" bindtap="changeTab">我的好友{{unreadMessages ? ' (' + unreadMessages + ')' : ''}}</view>
   </view>
   <view wx:if="{{loading}}" class="card muted">加载中…</view>

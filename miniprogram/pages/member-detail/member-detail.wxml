@@ -6,7 +6,7 @@
 
   <block wx:elif="{{member}}">
     <view class="profile-card card">
-      <image class="avatar-img" src="{{member.avatar_url || '/assets/default-avatar.png'}}" mode="aspectFill"
+      <campus-image class="avatar-img" src="{{member.avatar_url || '/assets/default-avatar.png'}}" mode="aspectFill"
         data-id="{{member.id}}" data-src="{{member.avatar_url}}" binderror="onAvatarError" />
       <view class="profile-main">
         <view class="name-line">
@@ -24,7 +24,7 @@
         data-value="{{member.wechat_id}}"
         bindtap="copyText"
       >
-        <view class="contact-icon green">微</view>
+        <view class="contact-icon"><t-icon name="chat" size="22px"/></view>
         <text>{{t.t('member.wechat', lang)}}</text>
       </view>
       <view
@@ -32,7 +32,7 @@
         data-value="{{member.phone}}"
         bindtap="copyText"
       >
-        <view class="contact-icon blue">电</view>
+        <view class="contact-icon"><t-icon name="call" size="22px"/></view>
         <text>{{t.t('member.phone', lang)}}</text>
       </view>
       <view
@@ -40,7 +40,7 @@
         data-value="{{member.email}}"
         bindtap="copyText"
       >
-        <view class="contact-icon mail">邮</view>
+        <view class="contact-icon"><t-icon name="mail" size="22px"/></view>
         <text>{{t.t('member.email', lang)}}</text>
       </view>
     </view>

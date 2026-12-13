@@ -16,23 +16,40 @@ Page({
     chosen: null as AcademicClass | null,
     name: '',
     pendingPath: '',
+    invite: 0,
+    note: '',
+    rejectionReason: '',
     loading: true,
     submitting: false,
     error: '',
   },
+  onLoad(options: Record<string, string | undefined>) {
+    const invite = Number(options.invite)
+    if (Number.isSafeInteger(invite) && invite > 0) this.setData({ invite })
+  },
+  onNoteInput(e: WechatMiniprogram.Input) { this.setData({ note: e.detail.value }) },
   onShow() { this.load() },
   async load() {
     const user = await ensureLogin().catch(() => null)
     if (!user || session.isGuest()) { goLogin(); return }
-    if (user.name !== '未命名校友') this.setData({ name: user.name, canSubmit: Boolean(user.name.trim()) })
+    if (!this.data.name && user.name !== '未命名校友') this.setData({ name: user.name, canSubmit: Boolean(user.name.trim()) })
     this.setData({ loading: true, error: '' })
     try {
       const affiliation = await getMyAffiliation()
       if (affiliation.class_id) { wx.switchTab({ url: '/pages/home/home' }); return }
-      this.setData({ pendingPath: affiliation.pending_org_path || '' })
+      this.setData({ pendingPath: affiliation.pending_org_path || '', rejectionReason: affiliation.rejection_reason || '' })
       this.setStep(affiliation.pending_class_id ? 'pending' : this.data.step === 'confirm' ? 'confirm' : 'select')
       if (!affiliation.pending_class_id) {
-        this.setData({ classes: academicClasses(await getAffiliationOptions()) })
+        const classes = academicClasses(await getAffiliationOptions())
+        const wanted = this.data.invite || this.data.chosen?.id
+        const chosen = classes.find(row => row.id === wanted) || null
+        if (wanted && !chosen) {
+          wx.showToast({ title: '班级已失效，请重新选择', icon: 'none' })
+          this.setStep('select')
+        } else if (this.data.invite && chosen) {
+          this.setStep('confirm')
+        }
+        this.setData({ classes, chosen, invite: 0 })
         this.filter()
       }
     } catch (error) {
@@ -84,10 +101,10 @@ Page({
     if (!name) { wx.showToast({ title: '请输入姓名', icon: 'none' }); return }
     this.setData({ submitting: true })
     try {
-      const result = await submitAffiliation(this.data.chosen.id, name)
+      const result = await submitAffiliation(this.data.chosen.id, name, this.data.note.trim())
       const user = session.getUser()
       if (user) session.setUser({ ...user, name })
-      this.setData({ pendingPath: result.pending_org_path })
+      this.setData({ pendingPath: result.pending_org_path, rejectionReason: '', note: '' })
       this.setStep('pending')
       wx.pageScrollTo({ scrollTop: 0, duration: 0 })
       wx.showToast({ title: '已提交审核', icon: 'success' })

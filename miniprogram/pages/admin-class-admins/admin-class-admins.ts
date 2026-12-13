@@ -1,3 +1,4 @@
+import { classInvitation } from '../../utils/invitation'
 import { ensureLogin, goLogin } from '../../services/auth'
 import { addClassAdministrator, listClassAdministratorCandidates, listClassAdministrators, removeClassAdministrator } from '../../services/admin'
 import type { ClassAdministrator, ClassAdministratorCandidate } from '../../services/admin'
@@ -13,6 +14,7 @@ Page({
     if (Number.isSafeInteger(classId) && classId > 0) this.setData({ classId })
     else this.setData({ loading: false, error: '班级不存在' })
   },
+  onShareAppMessage() { return classInvitation(this.data.classId, this.data.className) },
   onShow() { if (this.data.classId) void this.load() },
   async load() {
     const user = await ensureLogin().catch(() => null)

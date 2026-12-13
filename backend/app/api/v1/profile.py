@@ -33,14 +33,14 @@ def update_my_profile(
     return MyProfile.model_validate(user)
 
 
-@router.get("/affiliation", response_model=MyAffiliation)
+@router.get("/affiliation", response_model=MyAffiliation, response_model_exclude_unset=True)
 def get_my_affiliation(current_user: CurrentUser, db: DbSession) -> MyAffiliation:
     return affiliation_service.my_affiliation(db, current_user)
 
 
 @router.post("/affiliation", response_model=MyAffiliation)
 def submit_affiliation(payload: AffiliationRequest, current_user: CurrentUser, db: DbSession) -> MyAffiliation:
-    return affiliation_service.request_affiliation(db, current_user.id, payload.class_id, payload.name)
+    return affiliation_service.request_affiliation(db, current_user.id, payload.class_id, payload.name, payload.note)
 
 
 @router.get("/affiliation/options", response_model=list[OrganizationOption])

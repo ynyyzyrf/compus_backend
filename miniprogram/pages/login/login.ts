@@ -21,7 +21,17 @@ Page({
   data: {
     lang: locale.get(),
     loading: false,
+    invite: 0,
+    activityId: 0,
     isDev: IS_DEV,
+  },
+
+  onLoad(options: Record<string, string | undefined>) {
+    const scene = /^a(\d+)$/.exec(options.scene || '')
+    const activityId = Number(scene ? scene[1] : options.activity)
+    if (Number.isSafeInteger(activityId) && activityId > 0) this.setData({ activityId })
+    const invite = Number(options.invite)
+    if (Number.isSafeInteger(invite) && invite > 0) this.setData({ invite })
   },
 
   async onShow() {
@@ -34,11 +44,26 @@ Page({
   async routeAfterLogin() {
     const user = session.getUser()
     if (!user) return
+    if (this.data.activityId) {
+      wx.redirectTo({
+        url: '/pages/activity-detail/activity-detail?id=' + this.data.activityId,
+        fail: () => wx.switchTab({ url: '/pages/home/home' }),
+      })
+      return
+    }
     try {
       const affiliation = await getMyAffiliation()
       if (!affiliation.class_id && !affiliation.pending_class_id) {
+        const query = this.data.invite ? '?invite=' + this.data.invite : ''
+        wx.redirectTo({ url: '/pages/org-select/org-select' + query })
+        return
+      }
+      if (this.data.invite && affiliation.pending_class_id) {
         wx.redirectTo({ url: '/pages/org-select/org-select' })
         return
+      }
+      if (this.data.invite && affiliation.class_id) {
+        wx.showToast({ title: affiliation.class_id === this.data.invite ? '你已加入该班级' : '你已加入其他班级', icon: 'none' })
       }
     } catch (error) {
       showLoginError(loginErrorMessage(error))

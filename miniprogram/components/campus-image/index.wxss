@@ -1,0 +1,3 @@
+:host { display: block; overflow: hidden; }
+.picture, .error { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.error { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #948679; background: #f6f2eb; }
